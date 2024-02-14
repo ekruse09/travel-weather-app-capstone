@@ -26,6 +26,8 @@ npm install
 To start the server, run:
 npm start
 
+### ***Need to update following areas as development progresses
+
 - Setting Up Location Services: (placeholder for description)
 - Planning a Trip: (placeholder for description)
 - Customizing Alerts: (placeholder for description)
