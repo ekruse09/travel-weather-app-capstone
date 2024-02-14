@@ -1,0 +1,19 @@
+{
+  "name": "realtimeweatherapplication",
+  "version": "1.0.0",
+  "description": "This Real-Time Weather Application provides up-to-the-minute weather information for your current location, as well as weather tracking capabilities for your trips. ",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaymoreno7/RealTimeWeatherApplication.git"
+  },
+  "author": "Bilal Ahmed, Jeth Balabagno, Hazzem Cordash, Elijah Kruse, Timothy Xiong, Julian Moreno-Johns",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jaymoreno7/RealTimeWeatherApplication/issues"
+  },
+  "homepage": "https://github.com/jaymoreno7/RealTimeWeatherApplication#readme"
+}
