@@ -1,10 +1,31 @@
 # RealTimeWeatherApplication
 
-# Overview
+## Overview
 This Real-Time Weather Application provides up-to-the-minute weather information for your current location, as well as weather tracking capabilities for your trips. Whether you're planning a local outing or a long-distance journey, our app ensures you stay informed about the weather conditions that matter to you.
 
-# Getting Started
-- Installation: (placeholder for description)
+## Getting Started
+
+These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
+
+### Prerequesites
+
+-- [Node.js](https://nodejs.org/) (which comes with [npm](http://npmjs.com/))
+
+### Installation
+
+Clone the repository to your local machine:
+
+git clone https://github.com/yourusername/RealTimeWeatherApplication.git
+
+- Navigate into the project directory:
+cd RealTimeWeatherApplication
+
+- Install the project dependencies(including Express):
+npm install
+
+To start the server, run:
+npm start
+
 - Setting Up Location Services: (placeholder for description)
 - Planning a Trip: (placeholder for description)
 - Customizing Alerts: (placeholder for description)
