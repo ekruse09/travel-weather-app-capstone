@@ -1,3 +1,4 @@
+
 // Import Sequelize and define sequelize instance
 const { Sequelize, DataTypes } = require('sequelize');
 
