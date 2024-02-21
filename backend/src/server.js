@@ -7,9 +7,9 @@ const port = process.env.PORT || 3000;
 
 // Set EJS as templating engine
 app.set('view engine', 'ejs');
-//app.use(express.static(path.join(__dirname, '../../frontend/src')));
+
 // sets path of views folder
-app.set('views', '../../frontend/src/views')
+app.set('views', path.join(__dirname, '../../frontend/src/views'))
 
 app.get('/',
     (req, res) => {
