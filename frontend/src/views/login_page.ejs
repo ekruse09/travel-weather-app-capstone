@@ -10,18 +10,21 @@
     <h1>Real Time Weather Application Login</h1>
     <form action="/login_page" method="post">
         <div>
-            <label>Username</label>
-            <input type="text" id="user" />
+            <label>Email</label>
+            <input type="text" name="email" id="user" />
         </div>
         <div>
             <label>Password</label>
-            <input type="password"
+            <input type="password" name="password"
                    id="pass" />
         </div>
         <button type="submit">
             Submit
           </button>
     </form>
+<form action="/login_page_create_account">
+    <button type="submit">Create Account</button>
+</form>
 </body>
 
 </html>
