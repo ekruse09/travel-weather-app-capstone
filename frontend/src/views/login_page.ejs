@@ -1,27 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <title>Weather Application Login</title>
+    <meta charset="UTF-8">
+    <title>WeatherVision</title>
+    <link rel="stylesheet" href="/styles/login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 </head>
-
 <body>
-    <h1>Real Time Weather Application Login</h1>
-    <form action="/login_page" method="post">
-        <div>
-            <label>Username</label>
-            <input type="text" id="user" />
-        </div>
-        <div>
-            <label>Password</label>
-            <input type="password"
-                   id="pass" />
-        </div>
-        <button type="submit">
-            Submit
-          </button>
-    </form>
+    <div class="header-content">
+        <h1>Weather<span class="vision">Vision</span></h1>
+        <h2>Your Personal Weather Companion</h2>
+    </div>
+    <div class="login-container">
+        <h3 class="sign-in-text">Sign in</h3>
+        <p class="subtitle">Stay ahead of the weather.</p>
+        <form action="/submit-login" method="POST" class="login-form">
+            <input type="text" name="username" class="log-input" placeholder="Email or Phone" required>
+            <input type="password" name="password" class="log-input" placeholder="Password" required>
+            <div class="forgot-password">Forgot password?</div>
+            <button type="submit" class="btn-signin">Sign in</button>
+        </form>
+    </div>
+    <footer class="footer">
+        <p>&copy; 2024 RealTimeWeatherApplication. All rights reserved.</p>
+    </footer>
 </body>
-
 </html>
