@@ -10,22 +10,16 @@ const validator = require("email-validator");
 let sql;
 const sqlite3 = require("sqlite3").verbose()
 
-const db = new sqlite3.Database('./test.db', sqlite3.OPEN_READWRITE, err => {
-    if (err) return console.error(err.message);
+const db = new sqlite3.Database('./backend/src/test.db', sqlite3.OPEN_READWRITE, (err) => {
+    if (err) {
+        console.error(err.message);
+    } else {
+        console.log('Connected to the SQLite database.');
+        app.listen(port, () => {
+            console.log(`Server is running at http://localhost:${port}`);
+        });
+    }
 });
-
-// creating table in db. (if they already exist, then it throws an error.
-// sql = 'CREATE TABLE User(id INTEGER PRIMARY KEY , email, password, first_name, last_name, role)';
-// sql = 'CREATE TABLE Location(id INTEGER PRIMARY KEY , country, city, state, time_zone)';
-// sql = 'CREATE TABLE Weather(date_time, temperature, precipitation_chance, uv_index)';
-
-// deleting table in db.
-// db.run('DROP TABLE User');
-
-
-
-
-// app.use(express.static(path.join(__dirname, '../../frontend/src')));
 
 // Set EJS as templating engine
 app.set('view engine', 'ejs');
@@ -33,7 +27,6 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../../frontend/src/views'))
 // body parser setup.
 app.use(bodyParser.urlencoded({ extended: true }));
-
 
 
 app.get('/',
@@ -126,140 +119,103 @@ app.get('/create_account',
     (req, res) => {
         res.render('create_account');
     });
-app.post('/create_account',
-    (req, res) => {
-        const {email, password, first_name, last_name, role} = req.body;
+
+    const bcrypt = require('bcrypt');
+    const saltRounds = 10; // for bcrypt
+    
+    app.post('/create_account', async (req, res) => {
+        const { email, password, first_name, last_name, role } = req.body;
         const email_is_valid = validator.validate(email);
-        // account exists
-        let query_found = false;
-        // query the database to check for valid email and password.
-        sql = 'SELECT * FROM User';
-        db.all(sql, [], (err, rows) => {
-            if (err) return console.error(err.message);
-            rows.forEach(row => {
-                if (row.email == email) {
-                    //console.log(row.email);
-                    // console.log(email);
-                    //console.log(row.password);
-                    //console.log(password);
-                    // console.log(row);
-
-                    //console.log( "hi there" + query_found);
-                    query_found = true;
-                }
-            })
-            if (query_found && (email != null && password != null)) {
-                res.send("<!DOCTYPE html>\n" +
-                    "<html lang=\"en\">\n" +
-                    "\n" +
-                    "<head>\n" +
-                    "    <meta charset=\"UTF-8\" />\n" +
-                    "    <title>Weather Application Login</title>\n" +
-                    "</head>\n" +
-                    "\n" +
-                    "<body>\n" +
-                    "    <h1>Create New Acccount</h1>\n" +
-                    "    <form action=\"/create_account\" method=\"post\">\n" +
-                    "        <div>\n" +
-                    "            <label>Email</label>\n" +
-                    "            <input type=\"text\" name=\"email\" id=\"email\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Password</label>\n" +
-                    "            <input type=\"password\" name=\"password\"\n" +
-                    "                   id=\"password\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>First Name</label>\n" +
-                    "            <input type=\"text\" name=\"first_name\"\n" +
-                    "                   id=\"first_name\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Last Name</label>\n" +
-                    "            <input type=\"text\" name=\"last_name\"\n" +
-                    "                   id=\"last_name\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Role</label>\n" +
-                    "            <input type=\"text\" name=\"role\"\n" +
-                    "                   id=\"role\" />\n" +
-                    "        </div>\n" +
-                    "        <button type=\"submit\">\n" +
-                    "            Submit\n" +
-                    "          </button>\n" +
-                    "    </form>\n" +
-                    "Email already used </body>\n" +
-                    "\n" +
-                    "</html>");
+    
+        // Email validation
+        if (!email_is_valid) {
+            // Return error message to user
+            return res.send("Please enter a valid email address.");
+        }
+    
+        // Password length check
+        if (password.length <= 4) {
+            // Return error message to user
+            return res.send("Password must be longer than 4 characters.");
+        }
+    
+        try {
+            // Check if email already exists
+            const emailExists = await checkEmailExists(email);
+            if (emailExists) {
+                // Return error message to user
+                return res.send("Email already in use.");
             }
-            else if (!email_is_valid) {
-                res.send("<!DOCTYPE html>\n" +
-                    "<html lang=\"en\">\n" +
-                    "\n" +
-                    "<head>\n" +
-                    "    <meta charset=\"UTF-8\" />\n" +
-                    "    <title>Weather Application Login</title>\n" +
-                    "</head>\n" +
-                    "\n" +
-                    "<body>\n" +
-                    "    <h1>Create New Acccount</h1>\n" +
-                    "    <form action=\"/create_account\" method=\"post\">\n" +
-                    "        <div>\n" +
-                    "            <label>Email</label>\n" +
-                    "            <input type=\"text\" name=\"email\" id=\"email\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Password</label>\n" +
-                    "            <input type=\"password\" name=\"password\"\n" +
-                    "                   id=\"password\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>First Name</label>\n" +
-                    "            <input type=\"text\" name=\"first_name\"\n" +
-                    "                   id=\"first_name\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Last Name</label>\n" +
-                    "            <input type=\"text\" name=\"last_name\"\n" +
-                    "                   id=\"last_name\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Role</label>\n" +
-                    "            <input type=\"text\" name=\"role\"\n" +
-                    "                   id=\"role\" />\n" +
-                    "        </div>\n" +
-                    "        <button type=\"submit\">\n" +
-                    "            Submit\n" +
-                    "          </button>\n" +
-                    "    </form>\n" +
-                    "email field is not a real email </body>\n" +
-                    "\n" +
-                    "</html>");
+    
+            // Hash password
+            const hashedPassword = await bcrypt.hash(password, saltRounds);
+    
+            // Insert new user into the database
+            const sql = 'INSERT INTO User(email, password, first_name, last_name, role) VALUES (?, ?, ?, ?, ?)';
+            await db.run(sql, [email, hashedPassword, first_name, last_name, role]);
+    
+            // Redirect to login page after successful account creation
+            res.redirect('/login_page');
+        } catch (error) {
+            console.error(error.message);
+            res.send("An error occurred while creating your account. Please try again.");
+        }
+    });
+
+    // Function to check if email already exists in the database
+function checkEmailExists(email) {
+    return new Promise((resolve, reject) => {
+        const sql = 'SELECT email FROM User WHERE email = ?';
+        db.get(sql, [email], (err, row) => {
+            if (err) {
+                reject(err);
+            } else {
+                resolve(row ? true : false);
             }
-
-            // password is not long enough.
-            if (password.length <= 4) {
-
-            }
-
         });
-
-        // email not valid
-
-        // password is not long enough
-
-        // no fields in any.
-
-        //
-        sql = 'INSERT INTO User(email, password, first_name, last_name, role) VALUES (?, ?, ?, ?, ?)';
-        db.run(sql, [email, password, first_name, last_name, role], (err) => {
-            if (err) return console.error(err.message);
-        } );
-
-        res.redirect('login_page');
     });
+}
 
-app.listen(3000,
-    () => {
-        console.log(`Server is running at http://localhost:${port}`);
+//DATABASE COMMANDS
+/*GET USERS */
+app.get('/users', (req, res) => {
+    const sql = 'SELECT * FROM User';
+    db.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error(err.message);
+            res.status(500).send("An error occurred while fetching users.");
+            return;
+        }
+        res.json(rows); // Send all the User rows as JSON
     });
+});
+
+/*UPDATE USER */
+app.post('/update_user', (req, res) => {
+    const { id, email, first_name, last_name } = req.body; // Assume these come from a form submission
+    const sql = 'UPDATE User SET email = ?, first_name = ?, last_name = ? WHERE id = ?';
+    
+    db.run(sql, [email, first_name, last_name, id], (err) => {
+        if (err) {
+            console.error(err.message);
+            res.status(500).send("An error occurred while updating the user.");
+            return;
+        }
+        res.send("User updated successfully.");
+    });
+});
+
+/*DELETE USER */
+app.post('/delete_user', (req, res) => {
+    const { id } = req.body; // ID of the user to delete
+    const sql = 'DELETE FROM User WHERE id = ?';
+    
+    db.run(sql, [id], (err) => {
+        if (err) {
+            console.error(err.message);
+            res.status(500).send("An error occurred while deleting the user.");
+            return;
+        }
+        res.send("User deleted successfully.");
+    });
+});
