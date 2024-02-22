@@ -5,7 +5,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 const validator = require("email-validator");
 
-
+app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
 
 let sql;
 const sqlite3 = require("sqlite3").verbose()
@@ -40,63 +40,29 @@ app.get('/login_page',
         res.render('login_page');
     });
 
-app.post('/login_page',
-    (req, res) => {
-        // check database stuff
-        const {email, password} = req.body;
-        let query_found = false;
-        // query the database to check for valid email and password.
-        sql = 'SELECT * FROM User';
-        db.all(sql, [], (err, rows) => {
-            if (err) return console.error(err.message);
-            rows.forEach(row => {
-                if(row.email == email && row.password == password) {
-                    //console.log(row.email);
-                   // console.log(email);
-                    //console.log(row.password);
-                    //console.log(password);
-                   // console.log(row);
-
-                    //console.log( "hi there" + query_found);
-                    query_found = true;
-                }
-            })
-            if (query_found && email != "" && password != "") {
-            res.redirect("/home_page");
-            }// if not in database, "invalid username or password"
-            else {
-                res.send("<!DOCTYPE html>\n" +
-                    "<html lang=\"en\">\n" +
-                    "\n" +
-                    "<head>\n" +
-                    "    <meta charset=\"UTF-8\" />\n" +
-                    "    <title>Weather Application Login</title>\n" +
-                    "</head>\n" +
-                    "\n" +
-                    "<body>\n" +
-                    "    <h1>Real Time Weather Application Login</h1>\n" +
-                    "    <form action=\"/login_page\" method=\"post\">\n" +
-                    "        <div>\n" +
-                    "            <label>Email</label>\n" +
-                    "            <input type=\"text\" name=\"email\" id=\"user\" />\n" +
-                    "        </div>\n" +
-                    "        <div>\n" +
-                    "            <label>Password</label>\n" +
-                    "            <input type=\"password\" name=\"password\"\n" +
-                    "                   id=\"pass\" />\n" +
-                    "        </div>\n" +
-                    "        <button type=\"submit\">\n" +
-                    "            Submit\n" +
-                    "          </button>\n" +
-                    "    </form>\n" +
-                    "<form action=\"/login_page_create_account\">\n" +
-                    "    <button type=\"submit\">Create Account</button>\n" +
-                    "</form>\n" +
-                    "Invalid Username or Password </body>\n" +
-                    "\n" +
-                    "</html>");
+    app.post('/login_page', (req, res) => {
+        const { email, password } = req.body;
+        sql = 'SELECT * FROM User WHERE email = ?';
+        db.get(sql, [email], (err, user) => {
+            if (err) {
+                console.error(err.message);
+                return res.status(500).send("An error occurred while checking login credentials.");
             }
-        })
+            if (user) {
+                bcrypt.compare(password, user.password, (err, result) => {
+                    if (result) {
+                        console.log("Authentication successful, redirecting to home page.");
+                        res.redirect("/home_page");
+                    } else {
+                        console.log("Authentication failed, rendering login page with error.");
+                        res.render('login_page', { errorMessage: 'Invalid Username or Password' });
+                    }
+                });
+            } else {
+                // No user found with that email address
+                res.render('login_page', { errorMessage: 'Invalid Username or Password' });
+            }
+        });
     });
 app.get('/login_page_create_account',
     (req, res) => {
