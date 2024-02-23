@@ -68,7 +68,7 @@ app.post('/login_page', (req, res) => {
         }
     });
 });
-   
+
 app.get('/login_page_create_account',
     (req, res) => {
         res.redirect('create_account');
@@ -116,11 +116,14 @@ app.get('/create_account',
             }
     
             // Hash password
-            const hashedPassword = await bcrypt.hash(password, saltRounds);
+            //const hashedPassword = await bcrypt.hash(password, saltRounds);
+            // TEMPORARY CHANGE: Store plain text password directly
+            // TODO: Replace with hashed password before going into production
+            const plainTextPassword = password; // Storing password in plain text
     
             // Insert new user into the database
             const sql = 'INSERT INTO User(email, password, first_name, last_name, role) VALUES (?, ?, ?, ?, ?)';
-            await db.run(sql, [email, hashedPassword, first_name, last_name, role]);
+            await db.run(sql, [email, plainTextPassword, first_name, last_name, role]);
     
             // Redirect to login page after successful account creation
             res.redirect('/login_page');
