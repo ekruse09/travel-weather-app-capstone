@@ -3,7 +3,7 @@ body, html {
     padding: 0;
     height: 100%;
     font-family: Arial, sans-serif;
-    background-image: url("../../../images/login_bg.jpeg"); /* Corrected relative path */
+    background-image: url("../../../images/login_bg.jpeg"); 
     background-size: cover;
     background-repeat: no-repeat;
   }
@@ -25,7 +25,6 @@ body, html {
   /* Main content styles */
   main {
     padding: 20px;
-    /* If you want a centered container like in login.css */
     width: 80%;
     margin: 0 auto;
   }

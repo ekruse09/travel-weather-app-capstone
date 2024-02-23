@@ -16,7 +16,7 @@ h1 {
     font-size: 2.5rem;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
     position: absolute;
-    top: 5%; /* Adjusted from 10% to 5% to move the title up */
+    top: 5%; 
     left: 50%;
     transform: translateX(-50%);
 }
@@ -27,12 +27,12 @@ form {
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     width: auto;
-    max-width: 350px; /* Adjust max-width to give more room for the form elements */ 
-    text-align: left; /* Align text to the left for a more standard form appearance */
+    max-width: 350px;  
+    text-align: left; 
 }
 
 div {
-    margin-bottom: 10px; /* Decrease bottom margin for less vertical spacing */
+    margin-bottom: 10px; 
 }
 
 label {
@@ -47,7 +47,7 @@ input[type="password"],
 select {
     width: calc(100% - 24px);
     padding: 12px;
-    margin-bottom: 10px; /* Decrease bottom margin */
+    margin-bottom: 10px; 
     border: 2px solid #ccc;
     border-radius: 8px;
     background: #fff;
@@ -65,7 +65,7 @@ button {
     cursor: pointer;
     transition: background-color 0.3s ease;
     width: 100%;
-    margin-top: 20px; /* Increase margin-top for more spacing above the button */
+    margin-top: 20px; 
 }
 
 button:hover {
