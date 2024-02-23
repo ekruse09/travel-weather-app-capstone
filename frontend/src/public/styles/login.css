@@ -105,6 +105,19 @@ body, html {
   background-color: #0056b3;
 }
 
+
+  .btn {
+    color: black;
+    font-size: 0.9rem;
+    background-color: transparent;
+    border: none;
+    transition: color 0.3s ease;
+    cursor: pointer;
+  }
+  .btn:hover {
+    color:#007BFF;;
+  }
+
 .footer {
   position: absolute;
   bottom: 0;
