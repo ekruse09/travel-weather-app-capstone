@@ -106,7 +106,7 @@ body, html {
 }
 
 
-  .btn {
+  .btn-create {
     color: black;
     font-size: 0.9rem;
     background-color: transparent;
@@ -114,7 +114,7 @@ body, html {
     transition: color 0.3s ease;
     cursor: pointer;
   }
-  .btn:hover {
+  .btn-create:hover {
     color:#007BFF;;
   }
 
