@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <title>Weather Application Login</title>
+    <link rel="stylesheet" href="/styles/create_account.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -30,8 +32,11 @@
         </div>
         <div>
             <label>Role</label>
-            <input type="text" name="role"
-                   id="role" />
+            <select name="role" id="role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+                <!-- Add more roles as needed -->
+            </select>
         </div>
         <button type="submit">
             Submit
