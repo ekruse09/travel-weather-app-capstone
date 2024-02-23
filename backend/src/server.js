@@ -194,7 +194,7 @@ app.post('/delete_user', (req, res) => {
 // Placeholder for an authentication check - replace with real auth check later
 function isAdmin(req, res, next) {
     // TODO: Replace with real authentication and admin check
-    const userIsAdmin = true; // This should be determined by your auth system
+    const userIsAdmin = true; // This should be determined by auth system
     if (userIsAdmin) {
         next();
     } else {
