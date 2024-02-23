@@ -4,28 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RealTimeWeatherApplication</title>
-    <link rel="stylesheet" href="styles/main.css"> <!-- Make sure to link your main stylesheet -->
+    <link rel="stylesheet" href="/styles/home_page.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <h1>RealTimeWeatherApplication</h1>
+    <header class="header-style">
+        <h1>WeatherVision</h1>
         <nav>
             <!-- Navigation items here -->
         </nav>
     </header>
 
-    <main>
-        <section id="current-weather">
+    <main class="main-style">
+        <section id="current-weather" class="section-style">
             <h2>Current Weather</h2>
             <!-- Current weather information will go here -->
         </section>
 
-        <section id="trip-planner">
+        <section id="trip-planner" class="section-style">
             <h2>Trip Planner</h2>
             <!-- Trip planning form will go here -->
         </section>
 
-        <section id="weather-alerts">
+        <section id="weather-alerts" class="section-style">
             <h2>Weather Alerts</h2>
             <!-- Weather alerts will be listed here -->
         </section>
@@ -37,8 +38,8 @@
     </footer>
 
     <script src="app/main.js"></script> <!-- Link to your main JavaScript file -->
-    <form action="/log_out" method="post">
-        <button type="submit"> Log Out</button>
+    <form action="/log_out" method="post" class="logout-form-style">
+        <button type="submit" class="logout-button-style"> Log Out</button>
     </form>
 </body>
 </html>
