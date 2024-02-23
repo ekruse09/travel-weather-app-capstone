@@ -1,14 +1,18 @@
 const express = require('express');
 const path = require('path');
 const bodyParser = require('body-parser');
+const sqlite3 = require("sqlite3").verbose();
+const bcrypt = require('bcrypt');
+const validator = require("email-validator");
+
 const app = express();
 const port = process.env.PORT || 3000;
-const validator = require("email-validator");
+const saltRounds = 10; // for bcrypt
 
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
 
 let sql;
-const sqlite3 = require("sqlite3").verbose()
+
 
 const db = new sqlite3.Database('./backend/src/test.db', sqlite3.OPEN_READWRITE, (err) => {
     if (err) {
@@ -40,30 +44,31 @@ app.get('/login_page',
         res.render('login_page');
     });
 
-    app.post('/login_page', (req, res) => {
-        const { email, password } = req.body;
-        sql = 'SELECT * FROM User WHERE email = ?';
-        db.get(sql, [email], (err, user) => {
-            if (err) {
-                console.error(err.message);
-                return res.status(500).send("An error occurred while checking login credentials.");
-            }
-            if (user) {
-                bcrypt.compare(password, user.password, (err, result) => {
-                    if (result) {
-                        console.log("Authentication successful, redirecting to home page.");
-                        res.redirect("/home_page");
-                    } else {
-                        console.log("Authentication failed, rendering login page with error.");
-                        res.render('login_page', { errorMessage: 'Invalid Username or Password' });
-                    }
-                });
+app.post('/login_page', (req, res) => {
+    const { email, password } = req.body;
+    sql = 'SELECT * FROM User WHERE email = ?';
+    db.get(sql, [email], (err, user) => {
+        if (err) {
+            console.error(err.message);
+            return res.status(500).send("An error occurred while checking login credentials.");
+        }
+        if (user) {
+            // TEMPORARY CHANGE: Directly comparing plaintext passwords
+            // TODO: Replace with bcrypt.compare after implementing password hashing
+            if (password === user.password) {
+                console.log("Authentication successful, redirecting to home page.");
+                res.redirect("/home_page");
             } else {
-                // No user found with that email address
+                console.log("Authentication failed, rendering login page with error.");
                 res.render('login_page', { errorMessage: 'Invalid Username or Password' });
             }
-        });
+        } else {
+            // No user found with that email address
+            res.render('login_page', { errorMessage: 'Invalid Username or Password' });
+        }
     });
+});
+   
 app.get('/login_page_create_account',
     (req, res) => {
         res.redirect('create_account');
@@ -86,9 +91,6 @@ app.get('/create_account',
         res.render('create_account');
     });
 
-    const bcrypt = require('bcrypt');
-    const saltRounds = 10; // for bcrypt
-    
     app.post('/create_account', async (req, res) => {
         const { email, password, first_name, last_name, role } = req.body;
         const email_is_valid = validator.validate(email);
