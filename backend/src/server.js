@@ -10,6 +10,7 @@ const port = process.env.PORT || 3000;
 const saltRounds = 10; // for bcrypt
 
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
+app.use(express.json());
 
 let sql;
 
@@ -176,17 +177,40 @@ app.post('/update_user', (req, res) => {
     });
 });
 
-/*DELETE USER */
 app.post('/delete_user', (req, res) => {
-    const { id } = req.body; // ID of the user to delete
+    const { id } = req.body; // Get the ID from the request body
     const sql = 'DELETE FROM User WHERE id = ?';
-    
-    db.run(sql, [id], (err) => {
+
+    db.run(sql, [id], function(err) {
         if (err) {
             console.error(err.message);
-            res.status(500).send("An error occurred while deleting the user.");
+            res.status(500).json({ success: false, message: "An error occurred while deleting the user." });
             return;
         }
-        res.send("User deleted successfully.");
+        res.json({ success: true, message: "User deleted successfully.", deletedId: id });
+    });
+});
+
+// Placeholder for an authentication check - replace with real auth check later
+function isAdmin(req, res, next) {
+    // TODO: Replace with real authentication and admin check
+    const userIsAdmin = true; // This should be determined by your auth system
+    if (userIsAdmin) {
+        next();
+    } else {
+        res.status(403).send("Access denied.");
+    }
+}
+
+app.get('/user_management', isAdmin, (req, res) => {
+    const sql = 'SELECT * FROM User';
+    db.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error(err.message);
+            res.status(500).send("An error occurred while fetching users.");
+            return;
+        }
+        // Render the user management dashboard with the list of users
+        res.render('user_management', { users: rows });
     });
 });
