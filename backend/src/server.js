@@ -20,9 +20,6 @@ const db = new sqlite3.Database('./backend/src/test.db', sqlite3.OPEN_READWRITE,
         console.error(err.message);
     } else {
         console.log('Connected to the SQLite database.');
-        app.listen(port, () => {
-            console.log(`Server is running at http://localhost:${port}`);
-        });
     }
 });
 
@@ -214,3 +211,5 @@ app.get('/user_management', isAdmin, (req, res) => {
         res.render('user_management', { users: rows });
     });
 });
+
+module.exports = app;
