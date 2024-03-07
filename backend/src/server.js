@@ -131,8 +131,21 @@ app.get('/create_account',
         }
     });
 
+// PROFILE PAGE
+app.get('/profile', async (req, res) => {
+    try {
+        // Fetch user data from the database
+        const user = await User.findOne({ where: { user_id: req.query.user_id } });
 
-    // TRIP PLANNER
+        // Render the profile_page.ejs page with dynamic user information
+        res.render('profile_page', { user });
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
+// TRIP PLANNER
 app.get('/trip_planner', (req, res) => {
     res.render('trip_planner');
 });
