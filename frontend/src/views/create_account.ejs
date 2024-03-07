@@ -1,47 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <title>Weather Application Login</title>
-    <link rel="stylesheet" href="/styles/create_account.css">
+    <meta charset="UTF-8">
+    <title>WeatherVision - Create New Account</title>
+    <link rel="stylesheet" href="/styles/create_account.css"> 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 </head>
-
 <body>
-    <h1>Create New Acccount</h1>
-    <form action="/create_account" method="post">
-        <div>
-            <label>Email</label>
-            <input type="text" name="email" id="email" />
-        </div>
-        <div>
-            <label>Password</label>
-            <input type="password" name="password"
-                   id="password" />
-        </div>
-        <div>
-            <label>First Name</label>
-            <input type="text" name="first_name"
-                   id="first_name" />
-        </div>
-        <div>
-            <label>Last Name</label>
-            <input type="text" name="last_name"
-                   id="last_name" />
-        </div>
-        <div>
-            <label>Role</label>
-            <select name="role" id="role">
+    <img src="/images/logo.png" alt="WeatherVision Logo" class="logo">
+    <div class="header-content">
+        <h1>Weather<span class="vision">Vision</span></h1>
+        <h2>Your Personal Weather Companion</h2>
+    </div>
+    <div class="login-container"> 
+        <h3 class="sign-in-text">Create Account</h3> 
+        <p class="subtitle">One account for everything WeatherVision, including real time weather updates.</p>
+        <form action="/create_account" method="post" class="login-form"> 
+            <input type="text" name="email" class="log-input" placeholder="Email" required> 
+            <input type="password" name="password" class="log-input" placeholder="Password" required>
+            <input type="text" name="first_name" class="log-input" placeholder="First Name" required>
+            <input type="text" name="last_name" class="log-input" placeholder="Last Name" required>
+            <select name="role" class="log-input" required> 
                 <option value="user">User</option>
                 <option value="admin">Admin</option>
-                <!-- Add more roles as needed -->
             </select>
-        </div>
-        <button type="submit">
-            Submit
-          </button>
-    </form>
+            <button type="submit" class="btn-signin">Create Account</button> 
+        </form>
+    </div>
+    <footer class="footer">
+        <p>&copy; 2024 RealTimeWeatherApplication. All rights reserved.</p>
+    </footer>
 </body>
-
 </html>
