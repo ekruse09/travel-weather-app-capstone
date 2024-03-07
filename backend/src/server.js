@@ -8,6 +8,7 @@ const validator = require("email-validator");
 const app = express();
 const port = process.env.PORT || 3000;
 const saltRounds = 10; // for bcrypt
+const { User } = require('./models');
 
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
 app.use(express.json());
