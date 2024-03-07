@@ -143,24 +143,30 @@ app.get('/trip_planner', (req, res) => {
 
 // WEATHER PAGE
 app.get('/weather_page', async (req, res) => {
-    const cityName = req.query.city || 'Milwaukee';
+    const cityName = req.query.city || 'Milwaukee'; // Use the city from query, else default to Milwaukee
     const apiKey = process.env.OPENWEATHER_API_KEY;
 
     try {
-        const weatherResponse = await axios.get(`http://api.openweathermap.org/data/2.5/weather?q=${cityName}&appid=${apiKey}&units=metric`);
-
+        const weatherResponse = await axios.get(`http://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${apiKey}&units=metric`);
         const weatherData = weatherResponse.data;
 
-        res.render('weather_page', { weather: weatherData });
+        // Extract latitude and longitude for the map centering
+        const lat = weatherData.coord.lat;
+        const lon = weatherData.coord.lon;
+
+        res.render('weather_page', {
+            weather: weatherData,
+            lat: lat,
+            lon: lon,
+            zoomLevel: 10, // Can adjust zoom here
+            weatherApiKey: apiKey 
+        });
     } catch (error) {
         console.error(error);
-        if (error.response && error.response.data && error.response.data.message) {
-            res.status(500).send(`An error occurred while fetching the weather data: ${error.response.data.message}`);
-        } else {
-            res.status(500).send("An error occurred while fetching the weather data.");
-        }
+        res.status(500).send("An error occurred while fetching the weather data.");
     }
 });
+
 
     // Function to check if email already exists in the database
 function checkEmailExists(email) {
