@@ -1,16 +1,17 @@
-
-// Import Sequelize and define sequelize instance
-const { Sequelize, DataTypes } = require('sequelize');
+// Import necessary modules and dependencies
+const { Sequelize, DataTypes } = require('sequelize');  // Import Sequelize ORM
+const moment = require('moment-timezone');  // Import Moment.js for handling timezones
 
 // Initialize Sequelize with SQLite as the database
 const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: 'database.sqlite3'
+  dialect: 'sqlite',  // Set the dialect to SQLite
+  storage: 'database.sqlite3',  // Define the path to the SQLite database file
+  logging: false  // Disable SQL logging (to not clog up the console)
 });
 
 // Define User model
 const User = sequelize.define('User', {
-  user_id: {
+  userId: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true,
@@ -19,29 +20,38 @@ const User = sequelize.define('User', {
   email: {
     type: DataTypes.STRING,
     unique: true,
-    allowNull: false
+    allowNull: false,
+    validate: {
+      isEmail: true  // Validate email format using isEmail validator
+    }
   },
   password: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: false,
+    validate: {
+      len: [6, 64] // Minimum length of 6 characters and maximum length of 64 characters for password
+    }
   },
-  first_name: {
+  firstName: {
     type: DataTypes.STRING,
     allowNull: false
   },
-  last_name: {
+  lastName: {
     type: DataTypes.STRING,
     allowNull: false
   },
   role: {
-    type: DataTypes.ENUM('USER', 'ADMIN'),
-    defaultValue: 'USER'
+    type: DataTypes.ENUM('USER', 'ADMIN'),  // Define a role enum with values 'USER' and 'ADMIN'
+    defaultValue: 'USER',  // Set default role to 'USER'
+    validate: {
+      isIn: [['USER', 'ADMIN']]  // Validate that the role value is one of the defined enums
+    }
   }
 });
 
 // Define Location model
 const Location = sequelize.define('Location', {
-  location_id: {
+  locationId: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true,
@@ -60,13 +70,21 @@ const Location = sequelize.define('Location', {
   },
   timezone: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: false,
+    validate: {
+      isValidTimezone(value) {
+        // Validate timezone value against Moment.js timezone names
+        if (!moment.tz.names().includes(value)) {
+          throw new Error('Invalid timezone');
+        }
+      }
+    }
   }
 });
 
 // Define Weather model
 const Weather = sequelize.define('Weather', {
-  date_time: {
+  dateTime: {
     type: DataTypes.DATE,
     allowNull: false
   },
@@ -74,46 +92,60 @@ const Weather = sequelize.define('Weather', {
     type: DataTypes.FLOAT,
     allowNull: false
   },
-  precipitation_chance: {
+  precipitationChance: {
     type: DataTypes.FLOAT,
-    allowNull: false,
     validate: {
-      min: 0,
-      max: 100
+      min: 0,  // Validate minimum value for precipitation chance
+      max: 100  // Validate maximum value for precipitation chance
     }
   },
-  uv_index: {
+  uvIndex: {
     type: DataTypes.INTEGER,
-    allowNull: false,
-      validate: {
-      min: 1,
-      max: 11
+    validate: {
+      min: 1,  // Validate minimum value for UV index
+      max: 11  // Validate maximum value for UV index
     }
   }
 });
 
-// Define UserLocation model
-const UserLocation = sequelize.define('UserLocation', {});
+// Define UserLocation model with foreign keys
+const UserLocation = sequelize.define('UserLocation', {
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'User',
+      key: 'userId'
+    }
+  },
+  locationId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Location',
+      key: 'locationId'
+    }
+  }
+});
 
-// Define associations
-User.hasMany(UserLocation);
-Location.hasMany(UserLocation);
-UserLocation.belongsTo(User);
-UserLocation.belongsTo(Location);
+// Define associations between models
+User.belongsToMany(Location, { through: UserLocation, foreignKey: 'userId' });  // Define many-to-many association between User and Location
+Location.belongsToMany(User, { through: UserLocation, foreignKey: 'locationId' });  // Define many-to-many association between Location and User
 
 // Sync models with the database
 sequelize.sync()
   .then(() => {
-    console.log('Models synced with database');
+    console.log('Models synced with database');  // Log message indicating successful synchronization
   })
   .catch(err => {
-    console.error('Error syncing models:', err);
+    console.error('Error syncing models:', err);  // Log error if synchronization fails
   });
 
-// Export models
+// Export sequelize instance and models separately
 module.exports = {
-  User,
-  Location,
-  Weather,
-  UserLocation
+  sequelize,  // Export Sequelize instance
+  User,       // Export User model
+  Location,   // Export Location model
+  Weather,    // Export Weather model
+  UserLocation  // Export UserLocation model
 };
