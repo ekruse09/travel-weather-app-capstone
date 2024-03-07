@@ -10,9 +10,23 @@
     <h1>Current Weather</h1>
     <form id="weatherForm" action="/weather_page" method="get">
         <label for="city">Enter a city:</label>
-        <input type="text" id="city" name="city" placeholder="Milwaukee" />
+        <input type="text" id="city" name="city" placeholder="Milwaukee" value="<%= cityName %>" />
         <button type="submit">Get Weather</button>
     </form>
+
+    <div>
+        <p>City: <%= weather.name %>, <%= weather.sys.country %></p>
+        <p>Temperature: <%= weather.main.temp %>°F</p>
+        <p>Feels like: <%= weather.main.feels_like %>°F</p>
+        <p>Humidity: <%= weather.main.humidity %>%</p>
+        <% if (weather.rain && weather.rain['1h']) { %>
+            <p>Rain: <%= weather.rain['1h'] %>mm</p>
+        <% } else { %>
+            <p>Rain: 0mm</p>
+        <% } %>
+        <p>Description: <%= weather.weather[0].description %></p>
+    </div>
+
     <div id="weatherMap" style="height: 400px;"></div>
 
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>

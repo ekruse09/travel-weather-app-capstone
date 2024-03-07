@@ -147,7 +147,7 @@ app.get('/weather_page', async (req, res) => {
     const apiKey = process.env.OPENWEATHER_API_KEY;
 
     try {
-        const weatherResponse = await axios.get(`http://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${apiKey}&units=metric`);
+        const weatherResponse = await axios.get(`http://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${apiKey}&units=imperial`);
         const weatherData = weatherResponse.data;
 
         // Extract latitude and longitude for the map centering
@@ -159,7 +159,8 @@ app.get('/weather_page', async (req, res) => {
             lat: lat,
             lon: lon,
             zoomLevel: 10, // Can adjust zoom here
-            weatherApiKey: apiKey 
+            weatherApiKey: apiKey,
+            cityName: cityName 
         });
     } catch (error) {
         console.error(error);
