@@ -131,6 +131,20 @@ app.get('/create_account',
         }
     });
 
+
+    // TRIP PLANNER
+app.get('/trip_planner', (req, res) => {
+    res.render('trip_planner');
+});
+
+
+
+app.get('/weather_page', (req, res) => {
+    res.render('weather_page');
+});
+
+
+
     // Function to check if email already exists in the database
 function checkEmailExists(email) {
     return new Promise((resolve, reject) => {
@@ -187,6 +201,10 @@ app.post('/delete_user', (req, res) => {
         res.json({ success: true, message: "User deleted successfully.", deletedId: id });
     });
 });
+
+
+
+
 
 // Placeholder for an authentication check - replace with real auth check later
 function isAdmin(req, res, next) {
