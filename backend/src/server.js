@@ -7,6 +7,7 @@ const bodyParser = require('body-parser');
 const sqlite3 = require("sqlite3").verbose();
 const bcrypt = require('bcrypt');
 const validator = require("email-validator");
+const session = require('express-session');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -33,6 +34,13 @@ app.set('views', path.join(__dirname, '../../frontend/src/views'))
 // body parser setup.
 app.use(bodyParser.urlencoded({ extended: true }));
 
+//Session setup
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: false } // set to true when using HTTPS
+  }));
 
 app.get('/',
     (req, res) => {
@@ -58,6 +66,7 @@ app.post('/login_page', (req, res) => {
             // TODO: Replace with bcrypt.compare after implementing password hashing
             if (password === user.password) {
                 console.log("Authentication successful, redirecting to home page.");
+                req.session.user = user;
                 res.redirect("/home_page");
             } else {
                 console.log("Authentication failed, rendering login page with error.");
@@ -78,10 +87,14 @@ app.get('/login_page_create_account',
 // HOME PAGE
 app.get('/home_page',
     (req, res) => {
+        if(!req.session.user) {
+            return res.redirect('/login_page');
+        }
         res.render('home_page');
     });
 app.post('/log_out',
     (req, res) => {
+        req.session.destroy();
         res.redirect('/login_page');
     });
 

@@ -6,6 +6,30 @@ chai.should();
 chai.use(chaiHttp);
 
 describe('Server', () => {
+    let agent = chai.request.agent(server);
+
+    // Test for login and session tracking
+    describe('POST /login_page', () => {
+        it('should login and maintain the session in subsequent requests', (done) => {
+            agent
+                .post('/login_page')
+                .send({ email: 'admin@admin.com', password: 'admin' })
+                .end((err, res) => {
+                    res.should.have.status(200);
+                    res.should.redirectTo(/\/home_page$/);
+                    done();
+                });
+        });
+    
+        it('should maintain the session in subsequent requests', (done) => {
+            agent
+                .get('/home_page')
+                .end((err, res) => {
+                    res.should.have.status(200);
+                    done();
+                });
+        });
+    });
     // Test for home page
     describe('GET /home_page', () => {
         it('It should GET the home page', (done) => {
