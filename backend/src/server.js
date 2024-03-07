@@ -1,3 +1,6 @@
+require('dotenv').config();
+
+const axios = require('axios');
 const express = require('express');
 const path = require('path');
 const bodyParser = require('body-parser');
@@ -138,11 +141,32 @@ app.get('/trip_planner', (req, res) => {
 });
 
 
+// WEATHER PAGE
+app.get('/weather_page', async (req, res) => {
+    const cityName = req.query.city || 'Milwaukee'; // Use the city from query, else default to Milwaukee
+    const apiKey = process.env.OPENWEATHER_API_KEY;
 
-app.get('/weather_page', (req, res) => {
-    res.render('weather_page');
+    try {
+        const weatherResponse = await axios.get(`http://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${apiKey}&units=imperial`);
+        const weatherData = weatherResponse.data;
+
+        // Extract latitude and longitude for the map centering
+        const lat = weatherData.coord.lat;
+        const lon = weatherData.coord.lon;
+
+        res.render('weather_page', {
+            weather: weatherData,
+            lat: lat,
+            lon: lon,
+            zoomLevel: 10, // Can adjust zoom here
+            weatherApiKey: apiKey,
+            cityName: cityName 
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("An error occurred while fetching the weather data.");
+    }
 });
-
 
 
     // Function to check if email already exists in the database

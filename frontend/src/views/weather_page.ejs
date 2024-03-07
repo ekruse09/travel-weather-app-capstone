@@ -3,39 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RealTimeWeatherApplication</title>
-    <link rel="stylesheet" href="styles/main.css"> <!-- Make sure to link your main stylesheet -->
+    <title>Current Weather</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
 </head>
 <body>
-    <header>
-        <h1>RealTimeWeatherApplication</h1>
-        <nav>
-            <!-- Navigation items here -->
-        </nav>
-    </header>
+    <h1>Current Weather</h1>
+    <form id="weatherForm" action="/weather_page" method="get">
+        <label for="city">Enter a city:</label>
+        <input type="text" id="city" name="city" placeholder="Try, Milwaukee!" value="<%= cityName %>" />
+        <button type="submit">Get Weather</button>
+    </form>
 
-    <main>
-        <section id="current-weather">
-            <h2>Current Weather</h2>
-            <!-- Current weather information will go here -->
-        </section>
+    <div>
+        <p>City: <%= weather.name %>, <%= weather.sys.country %></p>
+        <p>Temperature: <%= weather.main.temp %>°F</p>
+        <p>Feels like: <%= weather.main.feels_like %>°F</p>
+        <p>Humidity: <%= weather.main.humidity %>%</p>
+        <% if (weather.rain && weather.rain['1h']) { %>
+            <p>Rain: <%= weather.rain['1h'] %>mm</p>
+        <% } else { %>
+            <p>Rain: 0mm</p>
+        <% } %>
+        <p>Description: <%= weather.weather[0].description %></p>
+    </div>
 
-        <section id="trip-planner">
-            <h2>Trip Planner</h2>
-            <!-- Trip planning form will go here -->
-        </section>
+    <div id="layer-controls">
+        <button onclick="changeLayer('precipitation_new')">Precipitation</button>
+        <button onclick="changeLayer('clouds_new')">Clouds</button>
+        <button onclick="changeLayer('pressure_new')">Pressure</button>
+        <button onclick="changeLayer('wind_new')">Wind</button>
+        <button onclick="changeLayer('temp_new')">Temperature</button>
+    </div>
 
-        <section id="weather-alerts">
-            <h2>Weather Alerts</h2>
-            <!-- Weather alerts will be listed here -->
-        </section>
-    </main>
+    <div id="weatherMap" style="height: 400px;"></div>
 
-    <footer>
-        <p>&copy; 2024 RealTimeWeatherApplication. All rights reserved.</p>
-        <!-- Additional footer content here -->
-    </footer>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('weatherMap').setView([<%= lat %>, <%= lon %>], <%= zoomLevel %>);
 
-    <script src="app/main.js"></script> <!-- Link to your main JavaScript file -->
+        // Base layer
+        var baseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Weather layer
+        var weatherLayer = L.tileLayer('https://tile.openweathermap.org/map/precipitation_new/{z}/{x}/{y}.png?appid=<%= weatherApiKey %>', {
+            maxZoom: 18,
+            attribution: 'Map data &copy; <a href="https://www.openweathermap.org">OpenWeatherMap</a>',
+            id: 'weather-map',
+        }).addTo(map);
+
+        // Function to change the weather layer
+        function changeLayer(layer) {
+            if (map.hasLayer(weatherLayer)) {
+                map.removeLayer(weatherLayer);
+            }
+            weatherLayer = L.tileLayer(`https://tile.openweathermap.org/map/${layer}/{z}/{x}/{y}.png?appid=<%= weatherApiKey %>`, {
+                maxZoom: 18,
+                attribution: 'Map data &copy; <a href="https://www.openweathermap.org">OpenWeatherMap</a>',
+            }).addTo(map);
+        }
+    </script>
 </body>
 </html>
