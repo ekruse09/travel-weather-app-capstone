@@ -7,16 +7,12 @@
 </head>
 <body>
     <h1>User Information</h1>
-    <ul>
-        <% users.forEach(user => { %>
-            <li>
-                <strong>User ID:</strong> <%= user.user_id %><br>
-                <strong>Email:</strong> <%= user.email %><br>
-                <strong>First Name:</strong> <%= user.first_name %><br>
-                <strong>Last Name:</strong> <%= user.last_name %><br>
-                <strong>Role:</strong> <%= user.role %><br>
-            </li>
-        <% }) %>
-    </ul>
+    <div>
+        <strong>User ID:</strong> <%= user.user_id %><br>
+        <strong>Email:</strong> <%= user.email %><br>
+        <strong>First Name:</strong> <%= user.first_name %><br>
+        <strong>Last Name:</strong> <%= user.last_name %><br>
+        <strong>Role:</strong> <%= user.role %><br>
+    </div>
 </body>
 </html>

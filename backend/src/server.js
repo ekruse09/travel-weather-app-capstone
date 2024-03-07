@@ -132,7 +132,7 @@ app.get('/create_account',
     });
 
 // PROFILE PAGE
-app.get('/profile', async (req, res) => {
+app.get('/profile_page', async (req, res) => {
     try {
         // Fetch user data from the database
         const user = await User.findOne({ where: { user_id: req.query.user_id } });
