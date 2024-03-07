@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trip Planner</title>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-core.js"></script>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-service.js"></script>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-mapevents.js"></script>
+    <script src="WA6algDxXVXTIm1_H6HqJJiRarAMgmnLHzqr33Xw6W8"></script>
+</head>
+<body>
+    <!-- Create a div to hold the map -->
+    <div id="map" style="width: 100%; height: 400px;"></div>
+    <script>
+        // Initialize the map with our API key
+        var platform = new H.service.Platform({
+            apikey: 'WA6algDxXVXTIm1_H6HqJJiRarAMgmnLHzqr33Xw6W8'
+        });
+        //not too sure what this does yet.
+        var defaultLayers = platform.createDefaultLayers();
+
+        // the map
+        var map = new H.Map(
+            document.getElementById('map'),
+            defaultLayers.vector.normal.map,
+            {
+                center: { lat: 43.038902, lng:-87.906471 }, // this is milwaukee
+                zoom: 10
+            }
+        );
+        // var ui = H.ui.UI.createDefault(map, defaultLayers);
+        // allows for the movement of map using mouse.
+        const mapEvents = new H.mapevents.MapEvents(map);
+        const behavior = new H.mapevents.Behavior(mapEvents);
+
+
+        // add markers for route managements.
+        const marker1 = new H.map.Marker({lat: 43.038902, lng:-87.906471});
+        map.addObject(marker1);
+        const marker2 = new H.map.Marker({lat: 43.1, lng:-88});
+        map.addObject(marker2);
+
+        // draw lines between markers *** THIS DOESNT WORK YET ***
+            const lineString = new H.geo.LineString();
+
+            // ****The next two lines causes errors for the map. I don't know why. ****
+            lineString.pushPoint(marker1.getPosition());
+
+            lineString.pushPoint(marker2.getPosition());
+            map.addObject(lineString);
+            // draws the line
+            const polyline = new H.map.Polyline(
+                lineString,
+                {
+                    style: {
+                        strokeColor: "green",
+                        lineWidth: 5
+                    }
+                }
+            );
+            map.addObject(polyline);
+        // "Can add multiple objects by doing this"
+        // map.addObjects([marker1, marker2, polyline]);
+    </script>
+</body>
+</html>
