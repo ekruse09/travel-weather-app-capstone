@@ -136,7 +136,7 @@ app.get('/create_account',
 app.get('/profile_page', async (req, res) => {
     try {
         // Fetch user data from the database
-        const user = await User.findOne({ where: { user_id: req.query.user_id } });
+        const user = await User.findOne({ where: { userId: req.query.userId } });
 
         // Render the profile_page.ejs page with dynamic user information
         res.render('profile_page', { user });
