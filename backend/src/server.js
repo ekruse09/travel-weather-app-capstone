@@ -151,10 +151,11 @@ app.get('/create_account',
 // PROFILE PAGE
 app.get('/profile_page', async (req, res) => {
     try {
-        // Fetch user data from the database
-        const user = await User.findOne({ where: { userId: req.query.userId } });
+        // Retrieve user data based on user ID stored in session
+        const userId = req.session.userId;
+        const user = await User.findByPk(userId);
 
-        // Render the profile_page.ejs page with dynamic user information
+        // Render profile page with user data
         res.render('profile_page', { user });
     } catch (error) {
         console.error('Error fetching user:', error);
