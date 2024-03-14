@@ -12,6 +12,7 @@ const session = require('express-session');
 const app = express();
 const port = process.env.PORT || 3000;
 const saltRounds = 10; // for bcrypt
+const { User } = require('./models');
 
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
 app.use(express.json());
@@ -147,8 +148,22 @@ app.get('/create_account',
         }
     });
 
+// PROFILE PAGE
+app.get('/profile_page', async (req, res) => {
+    try {
+        // Retrieve user data based on user ID stored in session
+        const userId = req.session.userId;
+        const user = await User.findByPk(userId);
 
-    // TRIP PLANNER
+        // Render profile page with user data
+        res.render('profile_page', { user });
+    } catch (error) {
+        console.error('Error fetching user:', error);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
+// TRIP PLANNER
 app.get('/trip_planner', (req, res) => {
     res.render('trip_planner');
 });
@@ -266,5 +281,7 @@ app.get('/user_management', isAdmin, (req, res) => {
         res.render('user_management', { users: rows });
     });
 });
+
+
 
 module.exports = app;
