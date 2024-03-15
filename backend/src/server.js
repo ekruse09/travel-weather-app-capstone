@@ -117,9 +117,11 @@ app.get('/create_account',
         }
     
         // Password length check
-        if (password.length <= 4) {
+        if (password.length <= 5) {
             // Return error message to user
-            return res.send("Password must be longer than 4 characters.");
+            return res.send("Password must be at 6 characters or more.");
+        } else if (password.length > 64) {
+            return res.send("Password must be 64 characters or less.")
         }
     
         try {
@@ -281,7 +283,5 @@ app.get('/user_management', isAdmin, (req, res) => {
         res.render('user_management', { users: rows });
     });
 });
-
-
 
 module.exports = app;
