@@ -74,10 +74,7 @@
                     map.setZoom(6);
 
                     // Make an API call to the OpenWeatherMap API
-                    var apiKey = 'd7ac672de2a01276c883af9c5c972c43'; // Replace with your actual API key
-                    var weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.lat}&lon=${location.lng}&appid=${apiKey}&units=imperial`;
-
-                    fetch(weatherUrl)
+                    fetch(`/forecast?lat=${location.lat}&lon=${location.lng}`)
                         .then(response => response.json())
                         .then(data => {
                             var weatherInfo = `
