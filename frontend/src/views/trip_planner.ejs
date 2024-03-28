@@ -2,64 +2,100 @@
 <html>
 <head>
     <title>Trip Planner</title>
-    <script src="https://js.api.here.com/v3/3.1/mapsjs-core.js"></script>
-    <script src="https://js.api.here.com/v3/3.1/mapsjs-service.js"></script>
-    <script src="https://js.api.here.com/v3/3.1/mapsjs-mapevents.js"></script>
-    <script src="WA6algDxXVXTIm1_H6HqJJiRarAMgmnLHzqr33Xw6W8"></script>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-core.js" type="text/javascript" charset="utf-8"></script>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-service.js" type="text/javascript" charset="utf-8"></script>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-mapevents.js" type="text/javascript" charset="utf-8"></script>
+    <script src="https://js.api.here.com/v3/3.1/mapsjs-ui.js" type="text/javascript" charset="utf-8"></script>
+    <link rel="stylesheet" type="text/css" href="https://js.api.here.com/v3/3.1/mapsjs-ui.css" />
+    <style>
+        .weather-info {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body>
-    <!-- Create a div to hold the map -->
     <div id="map" style="width: 100%; height: 400px;"></div>
+    <form id="tripForm">
+        <label for="place">City (e.g., Milwaukee, WI):</label>
+        <input type="text" id="place" name="place" required>
+        <button type="submit">Add City</button>
+    </form>
+    <ul id="placesList"></ul>
+
     <script>
-        // Initialize the map with our API key
         var platform = new H.service.Platform({
             apikey: 'WA6algDxXVXTIm1_H6HqJJiRarAMgmnLHzqr33Xw6W8'
         });
-        //not too sure what this does yet.
-        var defaultLayers = platform.createDefaultLayers();
 
-        // the map
+        var defaultLayers = platform.createDefaultLayers();
         var map = new H.Map(
             document.getElementById('map'),
             defaultLayers.vector.normal.map,
             {
-                center: { lat: 43.038902, lng:-87.906471 }, // this is milwaukee
-                zoom: 10
+                center: { lat: 0, lng: 0 },
+                zoom: 2,
+                pixelRatio: window.devicePixelRatio || 1
             }
         );
-        // var ui = H.ui.UI.createDefault(map, defaultLayers);
-        // allows for the movement of map using mouse.
-        const mapEvents = new H.mapevents.MapEvents(map);
-        const behavior = new H.mapevents.Behavior(mapEvents);
 
+        var ui = H.ui.UI.createDefault(map, defaultLayers);
+        var mapEvents = new H.mapevents.MapEvents(map);
+        var behavior = new H.mapevents.Behavior(mapEvents);
 
-        // add markers for route managements.
-        const marker1 = new H.map.Marker({lat: 43.038902, lng:-87.906471});
-        map.addObject(marker1);
-        const marker2 = new H.map.Marker({lat: 43.1, lng:-88});
-        map.addObject(marker2);
+        var markers = [];
 
-        // draw lines between markers *** THIS DOESNT WORK YET ***
-            const lineString = new H.geo.LineString();
+        document.getElementById('tripForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var place = document.getElementById('place').value;
+            var listItem = document.createElement('li');
+            listItem.textContent = place;
+            document.getElementById('placesList').appendChild(listItem);
+            document.getElementById('place').value = '';
 
-            // ****The next two lines causes errors for the map. I don't know why. ****
-            lineString.pushPoint(marker1.getPosition());
+            var searchService = platform.getSearchService();
+            searchService.geocode({
+                q: place
+            }, function(result) {
+                if (result.items.length > 0) {
+                    var location = result.items[0].position;
+                    var markerNumber = markers.length + 1;
+                    var markerIcon = new H.map.Icon('data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+                            <circle cx="16" cy="16" r="12" fill="#FF0000" />
+                            <text x="16" y="20" font-size="12" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#FFFFFF">${markerNumber}</text>
+                        </svg>
+                    `));
+                    var marker = new H.map.Marker(location, { icon: markerIcon });
+                    map.addObject(marker);
+                    markers.push(marker);
 
-            lineString.pushPoint(marker2.getPosition());
-            map.addObject(lineString);
-            // draws the line
-            const polyline = new H.map.Polyline(
-                lineString,
-                {
-                    style: {
-                        strokeColor: "green",
-                        lineWidth: 5
-                    }
+                    map.setCenter(location);
+                    map.setZoom(6);
+
+                    // Make an API call to the OpenWeatherMap API
+                    var apiKey = 'd7ac672de2a01276c883af9c5c972c43'; // Replace with your actual API key
+                    var weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.lat}&lon=${location.lng}&appid=${apiKey}&units=imperial`;
+
+                    fetch(weatherUrl)
+                        .then(response => response.json())
+                        .then(data => {
+                            var weatherInfo = `
+                                <div class="weather-info">
+                                    <p>Temperature: ${data.main.temp}°F</p>
+                                    <p>Description: ${data.weather[0].description}</p>
+                                </div>
+                            `;
+                            listItem.insertAdjacentHTML('beforeend', weatherInfo);
+                        })
+                        .catch(error => {
+                            console.error('Error fetching weather data:', error);
+                        });
                 }
-            );
-            map.addObject(polyline);
-        // "Can add multiple objects by doing this"
-        // map.addObjects([marker1, marker2, polyline]);
+            }, function(error) {
+                console.error('Geocoding error:', error);
+            });
+        });
     </script>
 </body>
 </html>
