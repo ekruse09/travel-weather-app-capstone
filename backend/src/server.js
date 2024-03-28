@@ -164,17 +164,18 @@ app.get('/profile_page', async (req, res) => {
         res.status(500).send('Internal Server Error');
     }
 });
+
 //FORECAST ENDPOINT
 app.get('/forecast', async (req, res) => {
     const { lat, lon } = req.query;
     const apiKey = process.env.OPENWEATHER_API_KEY;
 
     try {
-        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=imperial`;
+        const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=imperial`;
         const response = await axios.get(url);
         res.json(response.data);
     } catch (error) {
-        console.error('Error fetching current weather:', error);
+        console.error('Error fetching forecast data:', error);
         res.status(500).json({ error: error.message });
     }
 });
