@@ -10,9 +10,14 @@
 <body>
     <header class="navbar" id="navbar">
         <img src="/images/logo.png" alt="WeatherVision Logo" class="logo">
-        <form action="/log_out" method="post">
-            <button type="submit" class="logout-button-style">Log Out</button>
-        </form>
+        <div class="navbar-controls">
+            <a href="/profile_page" class="profile-page-link">
+                <img src="../../../images/profile.png" alt="Profile" class="profile-icon">
+            </a>
+            <form action="/log_out" method="post">
+                <button type="submit" class="logout-button-style">Log Out</button>
+            </form>
+        </div>        
     </header>
 
     <div class="get-started">
@@ -60,11 +65,6 @@
             <h2>Weather Alerts</h2>
             <p>Stay informed with the latest weather alerts and warnings.</p>
             <a href="/alerts_page" class="btn">See Alerts</a>
-        </section>
-
-        <section id="profile-page" class = "section-style">
-            <h2> <a href="/profile_page" class="btn-create">Profile Page </a></h2>
-            <!-- Profile page and data will go here -->
         </section>
     </main>
 
