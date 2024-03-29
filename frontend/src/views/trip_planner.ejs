@@ -10,13 +10,29 @@
     <link rel="stylesheet" type="text/css" href="https://js.api.here.com/v3/3.1/mapsjs-ui.css" />
 </head>
 <body>
-    <div id="map" style="width: 100%; height: 400px;"></div>
-    <form id="tripForm">
-        <label for="place">City (e.g., Milwaukee, WI):</label>
-        <input type="text" id="place" name="place" required>
-        <button type="submit">Add City</button>
-    </form>
-    <ul id="placesList"></ul>
+    <header class="navbar" id="navbar">
+        <img src="/images/logo.png" alt="WeatherVision Logo" class="logo">
+        <div class="navbar-controls">
+            <a href="/profile_page" class="profile-page-link">
+                <img src="/images/profile.png" alt="Profile" class="profile-icon">
+            </a>
+            <form action="/log_out" method="post">
+                <button type="submit" class="logout-button-style">Log Out</button>
+            </form>
+        </div>        
+    </header>
+    
+    <div class="container">
+        <form id="tripForm" class="input-form-style">
+            <label for="place">City (e.g., Milwaukee, WI):</label>
+            <input type="text" id="place" name="place" required>
+            <button type="submit">Add City</button>
+        </form>
+        
+        <div id="mapContainer">
+            <div id="map"></div>
+            <ul id="placesList"></ul>
+        </div>
 
     <script>
         var platform = new H.service.Platform({
@@ -87,20 +103,27 @@
                 });
 
                 function updateWeatherDisplay(forecastData, listItem) {
-                    let weatherInfo = '<div class="weather-info">';
+                    let weatherInfo = document.createElement('div');
+                    weatherInfo.className = 'weather-info';
+
                     const forecasts = forecastData.list.slice(0, 24);
                     for (let i = 0; i < forecasts.length; i += 8) {
                         const forecast = forecasts[i];
                         const date = new Date(forecast.dt * 1000);
-                        weatherInfo += `
-                            <p>Date: ${date.toLocaleDateString()}</p>
-                            <p>Temperature: ${forecast.main.temp}°F</p>
-                            <p>Description: ${forecast.weather[0].description}</p>
-                            <hr>
+                        let card = `
+                            <div class="weather-card">
+                                <div class="weather-header">
+                                    <p class="weather-date">${date.toLocaleDateString()}</p>
+                                </div>
+                                <div class="weather-body">
+                                    <p class="weather-temperature">${forecast.main.temp}°F</p>
+                                    <p class="weather-description">${forecast.weather[0].description}</p>
+                                </div>
+                            </div>
                         `;
+                        weatherInfo.insertAdjacentHTML('beforeend', card);
                     }
-                    weatherInfo += '</div>';
-                    listItem.insertAdjacentHTML('beforeend', weatherInfo);
+                    listItem.appendChild(weatherInfo);
                 }
             });
     </script>
