@@ -2,17 +2,12 @@
 <html>
 <head>
     <title>Trip Planner</title>
+    <link rel="stylesheet" type="text/css" href="/styles/trip_planner.css">
     <script src="https://js.api.here.com/v3/3.1/mapsjs-core.js" type="text/javascript" charset="utf-8"></script>
     <script src="https://js.api.here.com/v3/3.1/mapsjs-service.js" type="text/javascript" charset="utf-8"></script>
     <script src="https://js.api.here.com/v3/3.1/mapsjs-mapevents.js" type="text/javascript" charset="utf-8"></script>
     <script src="https://js.api.here.com/v3/3.1/mapsjs-ui.js" type="text/javascript" charset="utf-8"></script>
     <link rel="stylesheet" type="text/css" href="https://js.api.here.com/v3/3.1/mapsjs-ui.css" />
-    <style>
-        .weather-info {
-            margin-top: 10px;
-            font-size: 14px;
-        }
-    </style>
 </head>
 <body>
     <div id="map" style="width: 100%; height: 400px;"></div>
@@ -73,29 +68,41 @@
                     map.setCenter(location);
                     map.setZoom(6);
 
-                    // Make an API call to the OpenWeatherMap API
-                    var apiKey = 'd7ac672de2a01276c883af9c5c972c43'; // Replace with your actual API key
-                    var weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${location.lat}&lon=${location.lng}&appid=${apiKey}&units=imperial`;
-
-                    fetch(weatherUrl)
-                        .then(response => response.json())
-                        .then(data => {
-                            var weatherInfo = `
-                                <div class="weather-info">
-                                    <p>Temperature: ${data.main.temp}°F</p>
-                                    <p>Description: ${data.weather[0].description}</p>
-                                </div>
-                            `;
-                            listItem.insertAdjacentHTML('beforeend', weatherInfo);
+                    // Make an API call to the`/forecast` endpoint
+                    fetch(`/forecast?lat=${location.lat}&lon=${location.lng}`)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+                            return response.json();
+                        })
+                        .then(forecastData => {
+                            updateWeatherDisplay(forecastData, listItem);
                         })
                         .catch(error => {
-                            console.error('Error fetching weather data:', error);
+                            console.error('Error fetching forecast data:', error);
+                            listItem.insertAdjacentHTML('beforeend', '<p>Failed to load the weather data. Please try again.</p>');
                         });
+                    }
+                });
+
+                function updateWeatherDisplay(forecastData, listItem) {
+                    let weatherInfo = '<div class="weather-info">';
+                    const forecasts = forecastData.list.slice(0, 24);
+                    for (let i = 0; i < forecasts.length; i += 8) {
+                        const forecast = forecasts[i];
+                        const date = new Date(forecast.dt * 1000);
+                        weatherInfo += `
+                            <p>Date: ${date.toLocaleDateString()}</p>
+                            <p>Temperature: ${forecast.main.temp}°F</p>
+                            <p>Description: ${forecast.weather[0].description}</p>
+                            <hr>
+                        `;
+                    }
+                    weatherInfo += '</div>';
+                    listItem.insertAdjacentHTML('beforeend', weatherInfo);
                 }
-            }, function(error) {
-                console.error('Geocoding error:', error);
             });
-        });
     </script>
 </body>
 </html>
