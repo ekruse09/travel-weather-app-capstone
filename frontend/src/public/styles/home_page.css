@@ -238,3 +238,9 @@ body, html {
   font-weight: 300; 
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1); 
 }
+
+.profile-icon {
+  height: auto;
+  width: 40px;
+  margin-right: 150px;
+}
