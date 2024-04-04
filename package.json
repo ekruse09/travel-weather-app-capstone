@@ -29,7 +29,7 @@
     "express-session": "^1.18.0",
     "get-port": "^7.0.0",
     "moment-timezone": "^0.5.45",
-    "sequelize": "^6.37.1",
+    "sequelize": "^6.37.2",
     "sqlite3": "^5.1.7"
   },
   "devDependencies": {
