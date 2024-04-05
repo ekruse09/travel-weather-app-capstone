@@ -1,14 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Current Weather</title>
-    <link rel="stylesheet" href="/styles/weather.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-</head>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Current Weather</title>
+        <link rel="stylesheet" href="/styles/weather.css">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    </head>
+    <body>
+        <header class="navbar" id="navbar">
+            <a href="/home_page">
+                <img src="/images/logo.png" alt="WeatherVision Logo" class="logo">
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="/weather_page">Current Weather</a></li>
+                    <li><a href="/trip_planner">Trip Planner</a></li>
+                    <li><a href="/alerts_page">Weather Alerts</a></li>
+                </ul>
+            </nav>
+            <div class="navbar-controls">
+                <a href="/profile_page" class="profile-page-link">
+                    <img src="/images/profile.png" alt="Profile" class="profile-icon">
+                </a>
+                <form action="/log_out" method="post">
+                    <button type="submit" class="logout-button-style">Log Out</button>
+                </form>
+            </div>
+        </header>
+        <h1>Current Weather</h1>
 <body>
-    <h1>Current Weather</h1>
     <form id="weatherForm" action="/weather_page" method="get">
         <label for="city">Enter a city:</label>
         <input type="text" id="city" name="city" placeholder="Try, Milwaukee!" value="<%= cityName || '' %>" />
