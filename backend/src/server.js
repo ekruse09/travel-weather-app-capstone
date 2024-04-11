@@ -28,6 +28,10 @@ const db = new sqlite3.Database('./backend/src/test.db', sqlite3.OPEN_READWRITE,
     }
 });
 
+db.serialize(() => {
+    db.run("CREATE TABLE IF NOT EXISTS users (user_id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, password TEXT, first_name TEXT, last_name TEXT, role TEXT)");
+});
+
 // Set EJS as templating engine
 app.set('view engine', 'ejs');
 // sets path of views folder
@@ -152,17 +156,35 @@ app.get('/create_account',
 
 // PROFILE PAGE
 app.get('/profile_page', async (req, res) => {
-    try {
-        // Retrieve user data based on user ID stored in session
-        const userId = req.session.userId;
-        const user = await User.findByPk(userId);
+    const user = req.session.user;
 
-        // Render profile page with user data
-        res.render('profile_page', { user });
-    } catch (error) {
-        console.error('Error fetching user:', error);
-        res.status(500).send('Internal Server Error');
+    // Check if user is logged in
+    if (!user) {
+        // If user is not logged in, redirect to login page
+        return res.redirect('/login_page');
     }
+
+    //debugging there is a user, it doesn't redirect to lgoin page
+
+    // Retrieve user ID from user object
+    const userId = user.id;
+    // Query the database to get user data using the user ID
+    const query = 'SELECT * FROM User WHERE id = ?';
+    db.get(query, [userId], (error, user) => {
+        if (error) {
+            console.error('Error fetching user:', error);
+            return res.status(500).send('Internal Server Error');
+        }
+
+        if (!user) {
+            // Handle case when user is not found
+            console.log('User not found');
+            return res.status(404).send('User not found');
+        }
+
+        // User data retrieved successfully, render profile page with user data
+        res.render('profile_page', { user });
+    });
 });
 
 //FORECAST ENDPOINT
