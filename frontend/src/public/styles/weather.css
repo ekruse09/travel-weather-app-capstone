@@ -13,7 +13,8 @@ body {
   text-align: center;
   margin: 1 x auto; 
   width: 70%; 
-}
+  position: relative;
+  top: -30px; 
 
 #weatherForm label {
   margin-right: 10px;
