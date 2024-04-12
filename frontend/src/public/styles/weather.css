@@ -2,14 +2,54 @@ body {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
-  background: linear-gradient(to right, #ebebeb, #f5f5f5);
+  background: linear-gradient(to right, #ebebeb, #f5f5f5); 
+}
+
+.navbar {
+  padding: 0 30px;
+  height: 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #6ca7d8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  top: 0;
+  z-index: 1000;
+
+}
+
+.logo {
+  width: 120px;
+  height: auto;
+}
+
+.navbar-controls {
+  display: flex;
+  align-items: center;
+  padding-right: 40px;
+}
+
+.profile-icon {
+  height: 40px;
+  width: 40px;
+  padding-right: 30px;
+}
+
+.logout-button-style {
+  padding: 5px 10px;
+  font-size: 14px;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
 #weatherForm {
   background-color: #ffffff;
   padding: 20px;
   box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-  border-radius: 8px; 
   text-align: center;
   margin: 1 x auto; 
   width: 70%; 
@@ -69,10 +109,10 @@ p {
   margin-left: 15%;
 }
 
-.feels-hum {
+.feels-hum { 
   display: flex;
+  gap: 10px;
 }
-
 
 #Temp {
   font-size: 3rem;
@@ -117,6 +157,7 @@ p {
 
 .temp-and-feels {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
   align-items: center;
   margin: 0; 
@@ -129,31 +170,12 @@ p {
 
 .feels-hum {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
 }
 
 #weatherForm {
   width: auto;
-}
-
-.navbar {
-  padding: 0 30px;
-  height: 50px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #6ca7d8;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  top: 0;
-  z-index: 1000;
-  position: fixed;
-}
-
-.logo {
-  width: 120px;
-  height: auto;
-}
+}    
 
 nav ul {
   list-style: none;
@@ -177,26 +199,4 @@ nav ul li a {
 
 nav ul li a:hover {
   color: #a3b4e9;
-}
-
-.navbar-controls {
-  display: flex;
-  align-items: center;
-  padding-right: 40px;
-}
-
-.profile-icon {
-  height: 40px;
-  width: 40px;
-  padding-right: 30px;
-}
-
-.logout-button-style {
-  padding: 5px 10px;
-  font-size: 14px;
-  background-color: #007BFF;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
 }
