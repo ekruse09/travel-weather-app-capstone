@@ -1,25 +1,43 @@
+// This file defines an Express.js application that serves as the backend for a web application.
+// It includes routes for handling user authentication (login, logout, create account), profile management,
+// weather and forecast data retrieval, user management (accessible only to admin users), and database commands
+// for CRUD (Create, Read, Update, Delete) operations on users. The application uses SQLite as the database backend and incorporates
+// session management for user authentication. Additionally, it interacts with external APIs to fetch weather
+// and forecast data. Each section of the file is commented to explain its purpose and functionality.
+
+
+// APPLICATION SETUP
+// Load environment variables from .env file
 require('dotenv').config();
 
-const axios = require('axios');
-const express = require('express');
-const path = require('path');
-const bodyParser = require('body-parser');
-const sqlite3 = require("sqlite3").verbose();
-const bcrypt = require('bcrypt');
-const validator = require("email-validator");
-const session = require('express-session');
+// Import required modules
+const axios = require('axios'); // For making HTTP requests
+const express = require('express'); // Web framework for Node.js
+const path = require('path'); // For handling file paths
+const bodyParser = require('body-parser'); // Middleware to parse request bodies
+const sqlite3 = require("sqlite3").verbose(); // SQLite database library
+const bcrypt = require('bcrypt'); // For password hashing
+const validator = require("email-validator"); // For email validation
+const session = require('express-session'); // For managing user sessions
 
+// Create an Express application
 const app = express();
+// Define the port number to listen on, defaulting to 3000
 const port = process.env.PORT || 3000;
-const saltRounds = 10; // for bcrypt
+// Number of salt rounds for bcrypt hashing
+const saltRounds = 10;
+// Import the User model from the models file
 const { User } = require('./models');
 
+// Serve static files from the public directory
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
+// Parse JSON request bodies
 app.use(express.json());
 
+// Variable to store SQL queries
 let sql;
 
-
+// Connect to the SQLite database
 const db = new sqlite3.Database('./backend/src/test.db', sqlite3.OPEN_READWRITE, (err) => {
     if (err) {
         console.error(err.message);
@@ -28,47 +46,56 @@ const db = new sqlite3.Database('./backend/src/test.db', sqlite3.OPEN_READWRITE,
     }
 });
 
+// Create users table if it doesn't exist
 db.serialize(() => {
     db.run("CREATE TABLE IF NOT EXISTS users (user_id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, password TEXT, first_name TEXT, last_name TEXT, role TEXT)");
 });
 
-// Set EJS as templating engine
+// Set EJS as the templating engine
 app.set('view engine', 'ejs');
-// sets path of views folder
+// Set the path of views folder
 app.set('views', path.join(__dirname, '../../frontend/src/views'))
-// body parser setup.
+// Use body-parser middleware to parse URL-encoded request bodies
 app.use(bodyParser.urlencoded({ extended: true }));
 
-//Session setup
+// Session setup
 app.use(session({
-    secret: process.env.SESSION_SECRET,
+    secret: process.env.SESSION_SECRET, // Secret key for session encryption
     resave: false,
     saveUninitialized: true,
-    cookie: { secure: false } // set to true when using HTTPS
-  }));
+    cookie: { secure: false } // Set to true when using HTTPS
+}));
 
-app.get('/',
-    (req, res) => {
-        res.redirect('/login_page');
-    });
+
+// VIEWS AND PAGE RENDERING
 
 // LOGIN PAGE
-app.get('/login_page',
-    (req, res) => {
-        res.render('login_page');
-    });
+// Redirect root URL to login page
+app.get('/', (req, res) => {
+    res.redirect('/login_page');
+});
 
+// Render login page
+app.get('/login_page', (req, res) => {
+    res.render('login_page');
+});
+
+// Handle login form submission
 app.post('/login_page', (req, res) => {
+    // Retrieve email and password from request body
     const { email, password } = req.body;
+    // SQL query to select user with given email
     sql = 'SELECT * FROM User WHERE email = ?';
+    // Execute SQL query
     db.get(sql, [email], (err, user) => {
+        // Handle error
         if (err) {
             console.error(err.message);
             return res.status(500).send("An error occurred while checking login credentials.");
         }
+        // Check if user exists
         if (user) {
-            // TEMPORARY CHANGE: Directly comparing plaintext passwords
-            // TODO: Replace with bcrypt.compare after implementing password hashing
+            // Compare passwords (temporary solution - should use bcrypt.compare)
             if (password === user.password) {
                 console.log("Authentication successful, redirecting to home page.");
                 req.session.user = user;
@@ -84,77 +111,84 @@ app.post('/login_page', (req, res) => {
     });
 });
 
-app.get('/login_page_create_account',
-    (req, res) => {
-        res.redirect('create_account');
-    });
 
-// HOME PAGE
-app.get('/home_page',
-    (req, res) => {
-        if(!req.session.user) {
-            return res.redirect('/login_page');
-        }
-        res.render('home_page');
-    });
-app.post('/log_out',
-    (req, res) => {
-        req.session.destroy();
-        res.redirect('/login_page');
-    });
+// LOGOUT PAGE
+// Log out user
+app.post('/log_out', (req, res) => {
+    req.session.destroy();
+    res.redirect('/login_page');
+});
 
 
 // CREATE ACCOUNT PAGE
-app.get('/create_account',
-    (req, res) => {
-        res.render('create_account');
-    });
+// Redirect to create account page
+app.get('/login_page_create_account', (req, res) => {
+    res.redirect('create_account');
+});
 
-    app.post('/create_account', async (req, res) => {
-        const { email, password, first_name, last_name, role } = req.body;
-        const email_is_valid = validator.validate(email);
-    
-        // Email validation
-        if (!email_is_valid) {
+// Render create account page
+app.get('/create_account', (req, res) => {
+    res.render('create_account');
+});
+
+// Handle create account form submission
+app.post('/create_account', async (req, res) => {
+    // Retrieve form data
+    const { email, password, first_name, last_name, role } = req.body;
+    // Validate email
+    const email_is_valid = validator.validate(email);
+
+    // Email validation
+    if (!email_is_valid) {
+        // Return error message to user
+        return res.send("Please enter a valid email address.");
+    }
+
+    // Password length check
+    if (password.length <= 5) {
+        // Return error message to user
+        return res.send("Password must be at 6 characters or more.");
+    } else if (password.length > 64) {
+        return res.send("Password must be 64 characters or less.")
+    }
+
+    try {
+        // Check if email already exists
+        const emailExists = await checkEmailExists(email);
+        if (emailExists) {
             // Return error message to user
-            return res.send("Please enter a valid email address.");
+            return res.send("Email already in use.");
         }
-    
-        // Password length check
-        if (password.length <= 5) {
-            // Return error message to user
-            return res.send("Password must be at 6 characters or more.");
-        } else if (password.length > 64) {
-            return res.send("Password must be 64 characters or less.")
-        }
-    
-        try {
-            // Check if email already exists
-            const emailExists = await checkEmailExists(email);
-            if (emailExists) {
-                // Return error message to user
-                return res.send("Email already in use.");
-            }
-    
-            // Hash password
-            //const hashedPassword = await bcrypt.hash(password, saltRounds);
-            // TEMPORARY CHANGE: Store plain text password directly
-            // TODO: Replace with hashed password before going into production
-            const plainTextPassword = password; // Storing password in plain text
-    
-            // Insert new user into the database
-            const sql = 'INSERT INTO User(email, password, first_name, last_name, role) VALUES (?, ?, ?, ?, ?)';
-            await db.run(sql, [email, plainTextPassword, first_name, last_name, role]);
-    
-            // Redirect to login page after successful account creation
-            res.redirect('/login_page');
-        } catch (error) {
-            console.error(error.message);
-            res.send("An error occurred while creating your account. Please try again.");
-        }
-    });
+
+        // TODO
+        // Hash password (temporary solution - should use bcrypt.hash)
+        const plainTextPassword = password; // Storing password in plain text
+
+        // Insert new user into the database
+        const sql = 'INSERT INTO User(email, password, first_name, last_name, role) VALUES (?, ?, ?, ?, ?)';
+        await db.run(sql, [email, plainTextPassword, first_name, last_name, role]);
+
+        // Redirect to login page after successful account creation
+        res.redirect('/login_page');
+    } catch (error) {
+        console.error(error.message);
+        res.send("An error occurred while creating your account. Please try again.");
+    }
+});
+
+
+// HOME PAGE
+// Render home page
+app.get('/home_page', (req, res) => {
+    if(!req.session.user) {
+        return res.redirect('/login_page');
+    }
+    res.render('home_page');
+});
+
 
 // PROFILE PAGE
+// Render profile page
 app.get('/profile_page', async (req, res) => {
     const user = req.session.user;
 
@@ -163,8 +197,6 @@ app.get('/profile_page', async (req, res) => {
         // If user is not logged in, redirect to login page
         return res.redirect('/login_page');
     }
-
-    //debugging there is a user, it doesn't redirect to lgoin page
 
     // Retrieve user ID from user object
     const userId = user.id;
@@ -187,28 +219,25 @@ app.get('/profile_page', async (req, res) => {
     });
 });
 
-//FORECAST ENDPOINT
-app.get('/forecast', async (req, res) => {
-    const { lat, lon } = req.query;
-    const apiKey = process.env.OPENWEATHER_API_KEY;
 
-    try {
-        const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=imperial`;
-        const response = await axios.get(url);
-        res.json(response.data);
-    } catch (error) {
-        console.error('Error fetching forecast data:', error);
-        res.status(500).json({ error: error.message });
-    }
-});
-
-// TRIP PLANNER
-app.get('/trip_planner', (req, res) => {
-    res.render('trip_planner');
+// USER MANAGEMENT PAGE
+// Render user management page (accessible only to admins)
+app.get('/user_management', isAdmin, (req, res) => {
+    const sql = 'SELECT * FROM User';
+    db.all(sql, [], (err, rows) => {
+        if (err) {
+            console.error(err.message);
+            res.status(500).send("An error occurred while fetching users.");
+            return;
+        }
+        // Render the user management dashboard with the list of users
+        res.render('user_management', { users: rows });
+    });
 });
 
 
 // WEATHER PAGE
+// Render weather page
 app.get('/weather_page', async (req, res) => {
     const cityName = req.query.city || 'Milwaukee'; // Use the city from query, else default to Milwaukee
     const apiKey = process.env.OPENWEATHER_API_KEY;
@@ -235,23 +264,34 @@ app.get('/weather_page', async (req, res) => {
     }
 });
 
+// Endpoint to fetch forecast data
+app.get('/forecast', async (req, res) => {
+    const { lat, lon } = req.query;
+    const apiKey = process.env.OPENWEATHER_API_KEY;
 
-    // Function to check if email already exists in the database
-function checkEmailExists(email) {
-    return new Promise((resolve, reject) => {
-        const sql = 'SELECT email FROM User WHERE email = ?';
-        db.get(sql, [email], (err, row) => {
-            if (err) {
-                reject(err);
-            } else {
-                resolve(row ? true : false);
-            }
-        });
-    });
-}
+    try {
+        const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=imperial`;
+        const response = await axios.get(url);
+        res.json(response.data);
+    } catch (error) {
+        console.error('Error fetching forecast data:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
 
-//DATABASE COMMANDS
-/*GET USERS */
+
+// TRIP PLANNER PAGE
+// Render trip planner page
+app.get('/trip_planner', (req, res) => {
+    res.render('trip_planner');
+});
+
+
+
+// HELPER FUNCTIONS & DATABASE COMMANDS
+
+// GET USER
+// Get all users
 app.get('/users', (req, res) => {
     const sql = 'SELECT * FROM User';
     db.all(sql, [], (err, rows) => {
@@ -264,7 +304,9 @@ app.get('/users', (req, res) => {
     });
 });
 
-/*UPDATE USER */
+
+// UPDATE USER
+// Update a user
 app.post('/update_user', (req, res) => {
     const { id, email, first_name, last_name } = req.body; // Assume these come from a form submission
     const sql = 'UPDATE User SET email = ?, first_name = ?, last_name = ? WHERE id = ?';
@@ -279,6 +321,9 @@ app.post('/update_user', (req, res) => {
     });
 });
 
+
+// DELETE USER
+// Delete a user
 app.post('/delete_user', (req, res) => {
     const { id } = req.body; // Get the ID from the request body
     const sql = 'DELETE FROM User WHERE id = ?';
@@ -294,10 +339,8 @@ app.post('/delete_user', (req, res) => {
 });
 
 
-
-
-
-// Placeholder for an authentication check - replace with real auth check later
+// ADMIN CHECK
+// Middleware function to check if user is an admin
 function isAdmin(req, res, next) {
     // TODO: Replace with real authentication and admin check
     const userIsAdmin = true; // This should be determined by auth system
@@ -308,17 +351,23 @@ function isAdmin(req, res, next) {
     }
 }
 
-app.get('/user_management', isAdmin, (req, res) => {
-    const sql = 'SELECT * FROM User';
-    db.all(sql, [], (err, rows) => {
-        if (err) {
-            console.error(err.message);
-            res.status(500).send("An error occurred while fetching users.");
-            return;
-        }
-        // Render the user management dashboard with the list of users
-        res.render('user_management', { users: rows });
-    });
-});
 
+// EMAIL ALREADY EXISTS
+// Function to check if email already exists in the database
+function checkEmailExists(email) {
+    return new Promise((resolve, reject) => {
+        const sql = 'SELECT email FROM User WHERE email = ?';
+        db.get(sql, [email], (err, row) => {
+            if (err) {
+                reject(err);
+            } else {
+                resolve(row ? true : false);
+            }
+        });
+    });
+}
+
+
+
+// Export the Express app
 module.exports = app;
