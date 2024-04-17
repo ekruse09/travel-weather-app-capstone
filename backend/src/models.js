@@ -1,3 +1,9 @@
+// This file sets up Sequelize ORM with SQLite for a database-driven application. 
+// It defines models such as User, Location, Weather, and UserLocation, each representing a table in the database. 
+// The models include various attributes and validations, and associations between them establish relationships in the database. 
+// Finally, the models are synchronized with the database, and the Sequelize instance along with the models are exported for use elsewhere in the application.
+
+// MODELS FILE SETUP
 // Import necessary modules and dependencies
 const { Sequelize, DataTypes } = require('sequelize');  // Import Sequelize ORM
 const moment = require('moment-timezone');  // Import Moment.js for handling timezones
@@ -9,6 +15,8 @@ const sequelize = new Sequelize({
   logging: false  // Disable SQL logging (to not clog up the console)
 });
 
+
+// USER MODEL
 // Define User model
 const User = sequelize.define('User', {
   userId: {
@@ -49,6 +57,31 @@ const User = sequelize.define('User', {
   }
 });
 
+
+// MODEL DATABASE SYNCHRNOIZATION AND EXPORTS
+// Sync models with the database
+sequelize.sync()
+  .then(() => {
+    console.log('Models synced with database');  // Log message indicating successful synchronization
+  })
+  .catch(err => {
+    console.error('Error syncing models:', err);  // Log error if synchronization fails
+  });
+
+// Export sequelize instance and models separately
+module.exports = {
+  sequelize,  // Export Sequelize instance
+  User,       // Export User model
+  
+};
+
+
+
+
+/*
+// MODELS THAT ARE NO LONGER USED (LOCATION, WEATHER, USERLOCAIOTN)
+
+// LOCATION MODEL
 // Define Location model
 const Location = sequelize.define('Location', {
   locationId: {
@@ -82,6 +115,8 @@ const Location = sequelize.define('Location', {
   }
 });
 
+
+// WEATHER MODEL
 // Define Weather model
 const Weather = sequelize.define('Weather', {
   dateTime: {
@@ -108,6 +143,8 @@ const Weather = sequelize.define('Weather', {
   }
 });
 
+
+// USERLOCATION JUNCTION TABLE MODEL
 // Define UserLocation model with foreign keys
 const UserLocation = sequelize.define('UserLocation', {
   userId: {
@@ -132,20 +169,4 @@ const UserLocation = sequelize.define('UserLocation', {
 User.belongsToMany(Location, { through: UserLocation, foreignKey: 'userId' });  // Define many-to-many association between User and Location
 Location.belongsToMany(User, { through: UserLocation, foreignKey: 'locationId' });  // Define many-to-many association between Location and User
 
-// Sync models with the database
-sequelize.sync()
-  .then(() => {
-    console.log('Models synced with database');  // Log message indicating successful synchronization
-  })
-  .catch(err => {
-    console.error('Error syncing models:', err);  // Log error if synchronization fails
-  });
-
-// Export sequelize instance and models separately
-module.exports = {
-  sequelize,  // Export Sequelize instance
-  User,       // Export User model
-  Location,   // Export Location model
-  Weather,    // Export Weather model
-  UserLocation  // Export UserLocation model
-};
+*/
