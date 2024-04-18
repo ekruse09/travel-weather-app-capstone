@@ -27,7 +27,7 @@ const port = process.env.PORT || 3000;
 // Number of salt rounds for bcrypt hashing
 const saltRounds = 10;
 // Import the User model from the models file
-const { User } = require('./models');
+const { User, Trip } = require('./models');
 
 // Serve static files from the public directory
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
@@ -286,6 +286,47 @@ app.get('/trip_planner', (req, res) => {
     res.render('trip_planner');
 });
 
+// Save a trip for the user
+app.post('/save_trip', async (req, res) => {
+    const { name, locations } = req.body;
+    const userId = req.session.user.id;
+
+    try {
+        // Create a new trip and associate it with the user
+        const trip = await Trip.create({ name, userId });
+
+        // Save the locations for the trip (you may need to modify this based on your database structure)
+        await Promise.all(locations.map(location => Location.create({ tripId: trip.id, name: location })));
+
+        res.sendStatus(200);
+    } catch (error) {
+        console.error('Error saving trip:', error);
+        res.sendStatus(500);
+    }
+});
+  
+  // Get the user's saved trips
+  app.get('/saved_trips', async (req, res) => {
+    const userId = req.session.user.id;
+
+    try {
+        const trips = await Trip.findAll({
+            where: { userId },
+            include: [{ model: Location, attributes: ['name'] }]
+        });
+
+        const formattedTrips = trips.map(trip => ({
+            id: trip.id,
+            name: trip.name,
+            locations: trip.Locations.map(location => location.name)
+        }));
+
+        res.json(formattedTrips);
+    } catch (error) {
+        console.error('Error retrieving saved trips:', error);
+        res.sendStatus(500);
+    }
+});
 
 
 // HELPER FUNCTIONS & DATABASE COMMANDS

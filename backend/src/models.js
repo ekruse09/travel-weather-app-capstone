@@ -57,8 +57,37 @@ const User = sequelize.define('User', {
   }
 });
 
+// TRIP MODEL
+const Trip = sequelize.define('Trip', {
+  tripId: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+    allowNull: false
+  },
+  name: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  userId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Users',
+      key: 'id'
+    }
+  },
+  location: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  tableName: 'Trip'
+});
 
-// MODEL DATABASE SYNCHRNOIZATION AND EXPORTS
+User.hasMany(Trip, { foreignKey: 'userId' });
+Trip.belongsTo(User, { foreignKey: 'userId' });
+
+// MODEL DATABASE SYNCHRONIZATION AND EXPORTS
 // Sync models with the database
 sequelize.sync()
   .then(() => {
@@ -72,7 +101,7 @@ sequelize.sync()
 module.exports = {
   sequelize,  // Export Sequelize instance
   User,       // Export User model
-  
+  Trip     // Export Trip model
 };
 
 
