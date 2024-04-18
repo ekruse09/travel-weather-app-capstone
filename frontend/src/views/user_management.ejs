@@ -1,9 +1,16 @@
+<!--
+    user_management.js
+    This script handles the dynamic aspects of the User Management Dashboard.
+    It includes functionalities such as deleting users from the system via a POST request
+    without reloading the page, enhancing user interaction and administrative efficiency.
+-->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>User Management Dashboard</title>
-    <link rel="stylesheet" href="/styles/user_management.css"> <!-- Adjust the path to your shared CSS -->
+    <link rel="stylesheet" href="/styles/user_management.css">
 </head>
 <body>
     <header>
@@ -32,12 +39,21 @@
         <p>&copy; 2024 RealTimeWeatherApplication. All rights reserved.</p>
     </footer>
     <script>
+        // Event listener to handle DOMContentLoaded event
         document.addEventListener('DOMContentLoaded', function() {
+          // Query all forms with class 'delete-user-form'
           const deleteUserForms = document.querySelectorAll('.delete-user-form');
+          
+          // Add a submit event listener to each form
           deleteUserForms.forEach(form => {
             form.addEventListener('submit', function(event) {
+              // Prevent the default form submit action
               event.preventDefault();
+              
+              // Extract user ID from the hidden input field
               const userId = this.querySelector('input[name="id"]').value;
+              
+              // Send a POST request to the server to delete the user
               fetch('/delete_user', {
                 method: 'POST',
                 headers: {
@@ -45,23 +61,25 @@
                 },
                 body: JSON.stringify({ id: userId }),
               })
-              .then(response => response.json())
+              .then(response => response.json()) // Parsing the JSON response from the server
               .then(data => {
                 if(data.success) {
+                  // Alert the success message and remove the user element from the DOM
                   alert('User deleted successfully');
-                  // Remove the user from the list without reloading the page
                   this.closest('li').remove();
                 } else {
+                  // Alert the error message received from the server
                   alert('Error: ' + data.message);
                 }
               })
               .catch(error => {
+                // Alert an error message if the fetch operation fails
                 alert('Error deleting user');
                 console.error('Error:', error);
               });
             });
           });
         });
-        </script>
+    </script>
 </body>
 </html>
