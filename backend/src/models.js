@@ -54,7 +54,8 @@ const User = sequelize.define('User', {
     validate: {
       isIn: [['USER', 'ADMIN']]  // Validate that the role value is one of the defined enums
     }
-  }
+  },
+  tableName: 'Users'
 });
 
 // TRIP MODEL
@@ -77,15 +78,35 @@ const Trip = sequelize.define('Trip', {
       key: 'id'
     }
   },
-  location: {
-    type: DataTypes.STRING,
-    allowNull: false
-  },
   tableName: 'Trip'
 });
 
 User.hasMany(Trip, { foreignKey: 'userId' });
 Trip.belongsTo(User, { foreignKey: 'userId' });
+
+const Location = sequelize.define('Location', {
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+    allowNull: false
+  },
+  tripId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    references: {
+      model: 'Trip',
+      key: 'id'
+    }
+  },
+  name: {
+    type: DataTypes.STRING,
+    allowNull: false
+  }
+});
+
+Trip.hasMany(Location, { foreignKey: 'tripId' });
+Location.belongsTo(Trip, { foreignKey: 'tripId' });
 
 // MODEL DATABASE SYNCHRONIZATION AND EXPORTS
 // Sync models with the database
@@ -101,48 +122,16 @@ sequelize.sync()
 module.exports = {
   sequelize,  // Export Sequelize instance
   User,       // Export User model
-  Trip     // Export Trip model
+  Trip,     // Export Trip model
+  Location    // Export Location model
 };
 
 
 
 
 /*
-// MODELS THAT ARE NO LONGER USED (LOCATION, WEATHER, USERLOCAIOTN)
+// MODELS THAT ARE NO LONGER USED (WEATHER, USERLOCAIOTN)
 
-// LOCATION MODEL
-// Define Location model
-const Location = sequelize.define('Location', {
-  locationId: {
-    type: DataTypes.INTEGER,
-    primaryKey: true,
-    autoIncrement: true,
-    allowNull: false
-  },
-  country: {
-    type: DataTypes.STRING,
-    allowNull: false
-  },
-  city: {
-    type: DataTypes.STRING,
-    allowNull: false
-  },
-  state: {
-    type: DataTypes.STRING
-  },
-  timezone: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    validate: {
-      isValidTimezone(value) {
-        // Validate timezone value against Moment.js timezone names
-        if (!moment.tz.names().includes(value)) {
-          throw new Error('Invalid timezone');
-        }
-      }
-    }
-  }
-});
 
 
 // WEATHER MODEL

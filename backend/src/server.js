@@ -27,7 +27,7 @@ const port = process.env.PORT || 3000;
 // Number of salt rounds for bcrypt hashing
 const saltRounds = 10;
 // Import the User model from the models file
-const { User, Trip } = require('./models');
+const { User, Trip, Location } = require('./models');
 
 // Serve static files from the public directory
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
@@ -290,6 +290,7 @@ app.get('/trip_planner', (req, res) => {
 app.post('/save_trip', async (req, res) => {
     const { name, locations } = req.body;
     const userId = req.session.user.id;
+    console.log('Creating trip with User ID:', userId);
 
     try {
         // Create a new trip and associate it with the user
