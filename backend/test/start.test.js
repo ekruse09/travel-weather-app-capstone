@@ -1,9 +1,14 @@
-// Importing necessary modules and the server file
+// This file contains a test suite for ensuring that the server starts correctly and responds to requests as expected. 
+// It imports necessary modules such as assert and supertest, and also imports the server file. 
+// The server is started before running tests and stopped after tests are completed to clean up resources. 
+// The main test case ensures that the server responds with a 200 status code for the root URL, following redirects if necessary.
+
+// Import necessary modules and the server file
 const assert = require('assert');
 const request = require('supertest');
 const app = require('../src/server');
 
-// Defining the port for the server
+// Define the port for the server
 const port = process.env.PORT || 3000;
 
 // Reference to the server instance for cleanup
@@ -24,6 +29,7 @@ describe('Server Start', function() {
         server.close(done);
     });
 
+    // Test case to ensure the server starts and responds with a 200 status code for the root URL
     it('should start the server and follow redirects to an HTML page with a 200 response', function(done) {
         request(app)
             .get('/')
@@ -49,4 +55,3 @@ describe('Server Start', function() {
             });
     });
 });
-
