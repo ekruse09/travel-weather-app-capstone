@@ -1,3 +1,10 @@
+<!--
+    trip_planner.ejs
+    Serves as the Trip Planner page for a weather application, integrating HERE Maps to display locations.
+    Users can add cities to their trip itinerary, view these locations on a map, and fetch real-time weather forecasts for each destination.
+    This page enhances the user experience by allowing seamless trip planning with integrated weather updates.
+-->
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -44,6 +51,12 @@
         </div>        
 
     <script>
+    // This script powers the Trip Planner functionality within the WeatherVision application.
+    // It initializes and manipulates a map using the HERE Maps API to allow users to add and view locations.
+    // On form submission, it geocodes the entered location to place a marker on the map and fetches the current weather forecast for that location.
+    // It dynamically updates the map with markers representing user-added destinations and integrates weather forecasts by making API calls to a forecast endpoint.
+    // Each marker on the map is numbered and clicking on a marker provides weather information for that specific location, enhancing the trip planning experience.
+      
         var platform = new H.service.Platform({
             apikey: 'WA6algDxXVXTIm1_H6HqJJiRarAMgmnLHzqr33Xw6W8'
         });
