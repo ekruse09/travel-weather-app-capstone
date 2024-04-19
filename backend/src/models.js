@@ -12,7 +12,7 @@ const moment = require('moment-timezone');  // Import Moment.js for handling tim
 const sequelize = new Sequelize({
   dialect: 'sqlite',  // Set the dialect to SQLite
   storage: 'database.sqlite3',  // Define the path to the SQLite database file
-  logging: false  // Disable SQL logging (to not clog up the console)
+  logging: true,  // Disable SQL logging (to not clog up the console)
 });
 
 
@@ -75,10 +75,10 @@ const Trip = sequelize.define('Trip', {
     allowNull: false,
     references: {
       model: 'Users',
-      key: 'id'
+      key: 'userId'
     }
   },
-  tableName: 'Trip'
+  tableName: 'Trips'
 });
 
 User.hasMany(Trip, { foreignKey: 'userId' });
@@ -110,7 +110,7 @@ Location.belongsTo(Trip, { foreignKey: 'tripId' });
 
 // MODEL DATABASE SYNCHRONIZATION AND EXPORTS
 // Sync models with the database
-sequelize.sync()
+sequelize.sync({ force: true})
   .then(() => {
     console.log('Models synced with database');  // Log message indicating successful synchronization
   })

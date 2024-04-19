@@ -28,6 +28,7 @@ const port = process.env.PORT || 3000;
 const saltRounds = 10;
 // Import the User model from the models file
 const { User, Trip, Location } = require('./models');
+const e = require('express');
 
 // Serve static files from the public directory
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
@@ -302,7 +303,7 @@ app.post('/save_trip', async (req, res) => {
         res.sendStatus(200);
     } catch (error) {
         console.error('Error saving trip:', error);
-        res.sendStatus(500);
+        res.status(500).send(error.message);
     }
 });
   

@@ -161,58 +161,58 @@
             });
 
             document.getElementById('saveTripForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        var tripName = document.getElementById('tripName').value;
-        var locations = Array.from(document.getElementById('placesList').children).map(item => item.textContent);
+                e.preventDefault();
+                var tripName = document.getElementById('tripName').value;
+                var locations = Array.from(document.getElementById('placesList').children).map(item => item.textContent);
 
-        // Save the trip to the server
-        fetch('/save_trip', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ name: tripName, locations: locations })
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            // Clear the form and trip list after saving
-            document.getElementById('tripName').value = '';
-            document.getElementById('placesList').innerHTML = '';
-            // Refresh the saved trips list
-            fetchSavedTrips();
-        })
-        .catch(error => {
-            console.error('Error saving trip:', error);
-        });
-    });
-
-    // Function to fetch and display saved trips
-    function fetchSavedTrips() {
-        fetch('/saved_trips')
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                return response.json();
-            })
-            .then(trips => {
-                var savedTripsList = document.getElementById('savedTripsList');
-                savedTripsList.innerHTML = ''; // Clear the existing list
-
-                trips.forEach(trip => {
-                    var listItem = document.createElement('li');
-                    listItem.textContent = trip.name;
-                    savedTripsList.appendChild(listItem);
+                // Save the trip to the server
+                fetch('/save_trip', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: tripName, locations: locations })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    // Clear the form and trip list after saving
+                    document.getElementById('tripName').value = '';
+                    document.getElementById('placesList').innerHTML = '';
+                    // Refresh the saved trips list
+                    fetchSavedTrips();
+                })
+                .catch(error => {
+                    console.error('Error saving trip:', error);
                 });
-            })
-            .catch(error => {
-                console.error('Error retrieving saved trips:', error);
             });
-    }
 
-    fetchSavedTrips();
+            // Function to fetch and display saved trips
+            function fetchSavedTrips() {
+                fetch('/saved_trips')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(trips => {
+                        var savedTripsList = document.getElementById('savedTripsList');
+                        savedTripsList.innerHTML = ''; // Clear the existing list
+
+                        trips.forEach(trip => {
+                            var listItem = document.createElement('li');
+                            listItem.textContent = trip.name;
+                            savedTripsList.appendChild(listItem);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error retrieving saved trips:', error);
+                    });
+            }
+
+            fetchSavedTrips();
     
     </script>
 </body>
