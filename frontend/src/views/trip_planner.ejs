@@ -164,6 +164,7 @@
                 e.preventDefault();
                 var tripName = document.getElementById('tripName').value;
                 var locations = Array.from(document.getElementById('placesList').children).map(item => item.textContent);
+                var userId = sessionStorage.getItem('userId');  // Assume you store userId in sessionStorage when the user logs in
 
                 // Save the trip to the server
                 fetch('/save_trip', {
@@ -171,7 +172,7 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ name: tripName, locations: locations })
+                    body: JSON.stringify({ name: tripName, locations: locations, userId: userId })  // Include userId in the body
                 })
                 .then(response => {
                     if (!response.ok) {

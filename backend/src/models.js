@@ -11,15 +11,15 @@ const moment = require('moment-timezone');  // Import Moment.js for handling tim
 // Initialize Sequelize with SQLite as the database
 const sequelize = new Sequelize({
   dialect: 'sqlite',  // Set the dialect to SQLite
-  storage: 'database.sqlite3',  // Define the path to the SQLite database file
-  logging: true,  // Disable SQL logging (to not clog up the console)
+  storage: './backend/src/test.db',  // Define the path to the SQLite database file
+  logging: false,  // Disable SQL logging (to not clog up the console)
 });
 
 
 // USER MODEL
 // Define User model
 const User = sequelize.define('User', {
-  userId: {
+  id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
     autoIncrement: true,
@@ -55,7 +55,7 @@ const User = sequelize.define('User', {
       isIn: [['USER', 'ADMIN']]  // Validate that the role value is one of the defined enums
     }
   },
-  tableName: 'Users'
+  tableName: 'User'
 });
 
 // TRIP MODEL
@@ -74,8 +74,8 @@ const Trip = sequelize.define('Trip', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'Users',
-      key: 'userId'
+      model: User,
+      key: 'id'
     }
   },
   tableName: 'Trips'
@@ -95,14 +95,14 @@ const Location = sequelize.define('Location', {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: 'Trip',
+      model: Trip,
       key: 'id'
     }
   },
   name: {
     type: DataTypes.STRING,
     allowNull: false
-  }
+  },
 });
 
 Trip.hasMany(Location, { foreignKey: 'tripId' });
@@ -110,7 +110,7 @@ Location.belongsTo(Trip, { foreignKey: 'tripId' });
 
 // MODEL DATABASE SYNCHRONIZATION AND EXPORTS
 // Sync models with the database
-sequelize.sync({ force: true})
+sequelize.sync()
   .then(() => {
     console.log('Models synced with database');  // Log message indicating successful synchronization
   })

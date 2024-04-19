@@ -291,24 +291,55 @@ app.get('/trip_planner', (req, res) => {
     res.render('trip_planner');
 });
 
-// Save a trip for the user
-app.post('/save_trip', async (req, res) => {
+
+app.post('/save_trip', (req, res) => {
     const { name, locations } = req.body;
     const userId = req.session.user.id;
-    console.log('Creating trip with User ID:', userId);
 
-    try {
-        // Create a new trip and associate it with the user
-        const trip = await Trip.create({ name, userId });
+    // First, verify the user exists
+    const userSql = 'SELECT * FROM User WHERE id = ?';
+    db.get(userSql, [userId], (err, user) => {
+        if (err) {
+            console.error('Error fetching user:', err.message);
+            return res.status(500).send("An error occurred while checking user.");
+        }
+        if (!user) {
+            return res.status(404).send("User not found.");
+        }
 
-        // Save the locations for the trip (you may need to modify this based on your database structure)
-        await Promise.all(locations.map(location => Location.create({ tripId: trip.id, name: location })));
+        // User exists, now create the trip
+        const tripSql = 'INSERT INTO Trips (name, userId, createdAt, updatedAt) VALUES (?, ?, ?, ?)';
+        const now = new Date().toISOString();
+        db.run(tripSql, [name, userId, now, now], function(err) {
+            if (err) {
+                console.error('Error saving trip:', err.message);
+                return res.status(500).send("Failed to save trip.");
+            }
 
-        res.sendStatus(200);
-    } catch (error) {
-        console.error('Error saving trip:', error);
-        res.status(500).send(error.message);
-    }
+            const tripId = this.lastID;
+            // Handle locations (assuming locations is an array of location names)
+            const locationInserts = locations.map(location => {
+                const locationSql = 'INSERT INTO Locations (name, tripId, createdAt, updatedAt) VALUES (?, ?, ?, ?)';
+                const now = new Date().toISOString();
+                return new Promise((resolve, reject) => {
+                    db.run(locationSql, [location, tripId, now, now], (err) => {
+                        if (err) {
+                            reject(err);
+                        } else {
+                            resolve();
+                        }
+                    });
+                });
+            });
+
+            Promise.all(locationInserts)
+                .then(() => res.status(200).send("Trip and locations saved successfully."))
+                .catch(error => {
+                    console.error('Error saving locations:', error);
+                    res.status(500).send("Failed to save locations.");
+                });
+        });
+    });
 });
   
   // Get the user's saved trips
