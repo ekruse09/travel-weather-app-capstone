@@ -149,7 +149,7 @@
                     let weatherInfo = document.createElement('div');
                     weatherInfo.className = 'weather-info';
                     
-                    const forecasts = forecastData.list.slice(difference,difference+24);
+                    const forecasts = forecastData.list.slice(difference+8,difference+32);
                     for (let i = 0; i < forecasts.length; i += 8) {
                         const forecast = forecasts[i];
                         const date = new Date(forecast.dt *1000);
