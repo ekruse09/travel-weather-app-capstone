@@ -56,6 +56,11 @@
             <ul id="savedTripsList"></ul>
         </div>
         
+        <div id="tripDetails" style="display:none;">
+            <h2>Trip Details</h2>
+            <div id="tripInfo"></div>
+        </div>
+
         <div id="mapContainer">
             <div id="map" style="border: 1px solid #ccc;"></div>
             <ul id="placesList"></ul>
@@ -134,30 +139,6 @@
                         });
                     }
                 });
-
-                function updateWeatherDisplay(forecastData, listItem) {
-                    let weatherInfo = document.createElement('div');
-                    weatherInfo.className = 'weather-info';
-
-                    const forecasts = forecastData.list.slice(0, 24);
-                    for (let i = 0; i < forecasts.length; i += 8) {
-                        const forecast = forecasts[i];
-                        const date = new Date(forecast.dt * 1000);
-                        let card = `
-                            <div class="weather-card">
-                                <div class="weather-header">
-                                    <p class="weather-date">${date.toLocaleDateString()}</p>
-                                </div>
-                                <div class="weather-body">
-                                    <p class="weather-temperature">${forecast.main.temp}°F</p>
-                                    <p class="weather-description">${forecast.weather[0].description}</p>
-                                </div>
-                            </div>
-                        `;
-                        weatherInfo.insertAdjacentHTML('beforeend', card);
-                    }
-                    listItem.appendChild(weatherInfo);
-                }
             });
 
             document.getElementById('saveTripForm').addEventListener('submit', function(e) {
@@ -192,26 +173,88 @@
             // Function to fetch and display saved trips
             function fetchSavedTrips() {
                 fetch('/saved_trips')
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error(`HTTP error! status: ${response.status}`);
-                        }
-                        return response.json();
-                    })
+                    .then(response => response.json())
                     .then(trips => {
-                        var savedTripsList = document.getElementById('savedTripsList');
+                        const savedTripsList = document.getElementById('savedTripsList');
                         savedTripsList.innerHTML = ''; // Clear the existing list
 
                         trips.forEach(trip => {
-                            var listItem = document.createElement('li');
-                            listItem.textContent = trip.name;
+                            const listItem = document.createElement('li');
+                            const button = document.createElement('button');
+                            button.textContent = trip.name;
+                            button.classList.add('trip-button');
+                            button.onclick = () => displayTripDetails(trip); 
+                            listItem.appendChild(button);
                             savedTripsList.appendChild(listItem);
                         });
                     })
-                    .catch(error => {
-                        console.error('Error retrieving saved trips:', error);
-                    });
+                    .catch(error => console.error('Error retrieving saved trips:', error));
             }
+
+            function displayTripDetails(trip) {
+                const placesList = document.getElementById('placesList');
+                placesList.innerHTML = '';
+
+                trip.locations.forEach(location => {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = location; // Assuming location is a string representing the place name
+                    placesList.appendChild(listItem);
+
+                    // Geocode the location to get its coordinates
+                    var searchService = platform.getSearchService();
+                    searchService.geocode({
+                        q: location
+                    }, function(result) {
+                        if (result.items.length > 0) {
+                            var position = result.items[0].position;
+                            var lat = position.lat;
+                            var lng = position.lng;
+
+                            // Make an API call to the `/forecast` endpoint with the obtained coordinates
+                            fetch(`/forecast?lat=${lat}&lon=${lng}`)
+                                .then(response => {
+                                    if (!response.ok) {
+                                        throw new Error(`HTTP error! status: ${response.status}`);
+                                    }
+                                    return response.json();
+                                })
+                                .then(forecastData => {
+                                    updateWeatherDisplay(forecastData, listItem);
+                                })
+                                .catch(error => {
+                                    console.error('Error fetching forecast data:', error);
+                                    listItem.insertAdjacentHTML('beforeend', '<p>Failed to load the weather data. Please try again.</p>');
+                                });
+                        }
+                    });
+                });
+
+                document.getElementById('tripDetails').style.display = 'block';
+            }
+
+            function updateWeatherDisplay(forecastData, listItem) {
+                    let weatherInfo = document.createElement('div');
+                    weatherInfo.className = 'weather-info';
+
+                    const forecasts = forecastData.list.slice(0, 24);
+                    for (let i = 0; i < forecasts.length; i += 8) {
+                        const forecast = forecasts[i];
+                        const date = new Date(forecast.dt * 1000);
+                        let card = `
+                            <div class="weather-card">
+                                <div class="weather-header">
+                                    <p class="weather-date">${date.toLocaleDateString()}</p>
+                                </div>
+                                <div class="weather-body">
+                                    <p class="weather-temperature">${forecast.main.temp}°F</p>
+                                    <p class="weather-description">${forecast.weather[0].description}</p>
+                                </div>
+                            </div>
+                        `;
+                        weatherInfo.insertAdjacentHTML('beforeend', card);
+                    }
+                    listItem.appendChild(weatherInfo);
+                }
 
             fetchSavedTrips();
     

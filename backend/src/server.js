@@ -344,12 +344,12 @@ app.post('/save_trip', (req, res) => {
   
   // Get the user's saved trips
   app.get('/saved_trips', async (req, res) => {
-    const userId = req.session.user.id;
+    const userId = req.session.user.id; 
 
     try {
         const trips = await Trip.findAll({
-            where: { userId },
-            include: [{ model: Location, attributes: ['name'] }]
+            where: { userId: userId },
+            include: [{ model: Location, attributes: ['name'] }] 
         });
 
         const formattedTrips = trips.map(trip => ({
