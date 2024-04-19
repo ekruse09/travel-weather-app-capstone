@@ -251,13 +251,17 @@ app.get('/weather_page', async (req, res) => {
         const lat = weatherData.coord.lat;
         const lon = weatherData.coord.lon;
 
+        //URL for wather icons
+        const iconUrl = `https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`;
+
         res.render('weather_page', {
             weather: weatherData,
             lat: lat,
             lon: lon,
             zoomLevel: 10, // Can adjust zoom here
             weatherApiKey: apiKey,
-            cityName: cityName 
+            cityName: cityName,
+            iconUrl: iconUrl 
         });
     } catch (error) {
         console.error(error);
