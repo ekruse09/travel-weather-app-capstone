@@ -39,32 +39,38 @@
     </header>
     
     <div class="container">
-        <form id="tripForm" class="input-form-style">
-            <label for="place">City (e.g., Milwaukee, WI):</label>
-            <input type="text" id="place" name="place" required>
-            <button type="submit">Add City</button>
-        </form>
-
-        <form id="saveTripForm" class="input-form-style">
-            <label for="tripName">Trip Name:</label>
-            <input type="text" id="tripName" name="tripName" required>
-            <button type="submit">Save Trip</button>
-        </form>
-
-        <div id="savedTripsContainer">
+        <div class="saved-trips-container">
             <h2>Saved Trips</h2>
             <ul id="savedTripsList"></ul>
         </div>
-        
-        <div id="tripDetails" style="display:none;">
-            <h2>Trip Details</h2>
-            <div id="tripInfo"></div>
+
+        <div class="trip-details-container">
+            <div id="tripDetails" style="display:none;">
+                <h2>Trip Details</h2>
+                <div id="tripInfo"></div>
+            </div>
         </div>
 
         <div id="mapContainer">
             <div id="map" style="border: 1px solid #ccc;"></div>
+        </div>
+
+        <div class="add-city-container">
+            <form id="tripForm" class="input-form-style">
+                <label for="place">City (e.g., Milwaukee, WI):</label>
+                <input type="text" id="place" name="place" required>
+                <button type="submit">Add City</button>
+            </form>
+
+            <form id="saveTripForm" class="input-form-style">
+                <label for="tripName">Trip Name:</label>
+                <input type="text" id="tripName" name="tripName" required>
+                <button type="submit">Save Trip</button>
+            </form>
+
             <ul id="placesList"></ul>
-        </div>        
+        </div>
+    </div>       
 
     <script>
     // This script powers the Trip Planner functionality within the WeatherVision application.
@@ -192,6 +198,10 @@
             }
 
             function displayTripDetails(trip) {
+                const tripDetails = document.getElementById('tripDetails');
+                const tripInfo = document.getElementById('tripInfo');
+                tripInfo.innerHTML = '';
+
                 const placesList = document.getElementById('placesList');
                 placesList.innerHTML = '';
 
@@ -230,6 +240,16 @@
                 });
 
                 document.getElementById('tripDetails').style.display = 'block';
+                document.getElementById('tripForm').style.display = 'none';
+                document.getElementById('saveTripForm').style.display = 'none';
+            }
+
+            // Add a new function to handle creating a new trip
+            function createNewTrip() {
+                document.getElementById('tripDetails').style.display = 'none';
+                document.getElementById('tripForm').style.display = 'block';
+                document.getElementById('saveTripForm').style.display = 'block';
+                document.getElementById('placesList').innerHTML = '';
             }
 
             function updateWeatherDisplay(forecastData, listItem) {
