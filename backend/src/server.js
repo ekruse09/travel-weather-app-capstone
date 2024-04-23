@@ -353,7 +353,7 @@ app.post('/save_trip', (req, res) => {
         });
 
         const formattedTrips = trips.map(trip => ({
-            id: trip.id,
+            tripId: trip.tripId, // Include tripId in the formattedTrips object
             name: trip.name,
             locations: trip.Locations.map(location => location.name)
         }));
@@ -363,6 +363,31 @@ app.post('/save_trip', (req, res) => {
         console.error('Error retrieving saved trips:', error);
         res.sendStatus(500);
     }
+});
+
+app.delete('/delete_trip/:tripId', (req, res) => {
+    const tripId = req.params.tripId;
+    console.log('Received tripId:', tripId);
+
+    Trip.destroy({
+        where: {
+            tripId: tripId
+        },
+        include: [{
+            model: Location
+        }]
+    })
+    .then(deletedRows => {
+        if (deletedRows === 0) {
+            res.status(404).json({ success: false, message: "Trip not found." });
+        } else {
+            res.json({ success: true, message: "Trip deleted successfully." });
+        }
+    })
+    .catch(error => {
+        console.error('Error deleting trip:', error);
+        res.status(500).json({ success: false, message: "An error occurred while deleting the trip." });
+    });
 });
 
 
@@ -402,17 +427,30 @@ app.post('/update_user', (req, res) => {
 
 // DELETE USER
 // Delete a user
-app.post('/delete_user', (req, res) => {
-    const { id } = req.body; // Get the ID from the request body
-    const sql = 'DELETE FROM User WHERE id = ?';
+app.post('/delete_trip', (req, res) => {
+    const { tripId } = req.body; // Get the tripId from the request body
+    console.log('Received tripId:', tripId);
 
-    db.run(sql, [id], function(err) {
+    // Delete the associated locations first
+    const deleteLocationsQuery = 'DELETE FROM Locations WHERE tripId = ?';
+    db.run(deleteLocationsQuery, [tripId], function(err) {
         if (err) {
-            console.error(err.message);
-            res.status(500).json({ success: false, message: "An error occurred while deleting the user." });
+            console.error('Error deleting locations:', err.message);
+            res.status(500).json({ success: false, message: "An error occurred while deleting the associated locations." });
             return;
         }
-        res.json({ success: true, message: "User deleted successfully.", deletedId: id });
+
+        // Delete the trip
+        const deleteTripQuery = 'DELETE FROM Trips WHERE tripId = ?';
+        db.run(deleteTripQuery, [tripId], function(err) {
+            if (err) {
+                console.error('Error deleting trip:', err.message);
+                res.status(500).json({ success: false, message: "An error occurred while deleting the trip." });
+                return;
+            }
+
+            res.json({ success: true, message: "Trip deleted successfully.", deletedTripId: tripId });
+        });
     });
 });
 

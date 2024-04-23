@@ -47,7 +47,7 @@
         <div class="trip-details-container">
             <div id="tripDetails" style="display:none;">
                 <h2>Trip Details</h2>
-                <div id="tripInfo"></div>
+                <ul id="tripInfo"></ul>
             </div>
         </div>
 
@@ -189,8 +189,15 @@
                             const button = document.createElement('button');
                             button.textContent = trip.name;
                             button.classList.add('trip-button');
-                            button.onclick = () => displayTripDetails(trip); 
+                            button.onclick = () => displayTripDetails(trip);
+                            
+                            const deleteButton = document.createElement('button');
+                            deleteButton.textContent = 'Delete';
+                            deleteButton.classList.add('delete-button');
+                            deleteButton.onclick = () => deleteTrip(trip.tripId); // Pass tripId instead of id
+
                             listItem.appendChild(button);
+                            listItem.appendChild(deleteButton);
                             savedTripsList.appendChild(listItem);
                         });
                     })
@@ -238,7 +245,6 @@
                         }
                     });
                 });
-
                 document.getElementById('tripDetails').style.display = 'block';
                 document.getElementById('tripForm').style.display = 'none';
                 document.getElementById('saveTripForm').style.display = 'none';
@@ -274,6 +280,25 @@
                         weatherInfo.insertAdjacentHTML('beforeend', card);
                     }
                     listItem.appendChild(weatherInfo);
+                }
+
+                function deleteTrip(tripId) {
+                    console.log('Deleting trip with tripId:', tripId);
+                    fetch('/delete_trip', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ tripId }),
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            fetchSavedTrips(); // Refresh the saved trips list after successful deletion
+                        } else {
+                            console.error('Error deleting trip:', response.status);
+                        }
+                    })
+                    .catch(error => console.error('Error deleting trip:', error));
                 }
 
             fetchSavedTrips();

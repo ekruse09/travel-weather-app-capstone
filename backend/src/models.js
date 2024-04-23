@@ -105,7 +105,7 @@ const Location = sequelize.define('Location', {
   },
 });
 
-Trip.hasMany(Location, { foreignKey: 'tripId' });
+Trip.hasMany(Location, { foreignKey: 'tripId', onDelete: 'CASCADE'});
 Location.belongsTo(Trip, { foreignKey: 'tripId' });
 
 // MODEL DATABASE SYNCHRONIZATION AND EXPORTS
