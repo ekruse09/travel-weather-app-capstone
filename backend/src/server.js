@@ -27,7 +27,8 @@ const port = process.env.PORT || 3000;
 // Number of salt rounds for bcrypt hashing
 const saltRounds = 10;
 // Import the User model from the models file
-const { User } = require('./models');
+const { User, Trip, Location } = require('./models');
+const e = require('express');
 
 // Serve static files from the public directory
 app.use(express.static(path.join(__dirname, '../../frontend/src/public')));
@@ -70,7 +71,6 @@ app.use(session({
 // VIEWS AND PAGE RENDERING
 
 // LOGIN PAGE
-// Redirect root URL to login page
 app.get('/', (req, res) => {
     res.redirect('/login_page');
 });
@@ -113,7 +113,6 @@ app.post('/login_page', (req, res) => {
 
 
 // LOGOUT PAGE
-// Log out user
 app.post('/log_out', (req, res) => {
     req.session.destroy();
     res.redirect('/login_page');
@@ -121,7 +120,6 @@ app.post('/log_out', (req, res) => {
 
 
 // CREATE ACCOUNT PAGE
-// Redirect to create account page
 app.get('/login_page_create_account', (req, res) => {
     res.redirect('create_account');
 });
@@ -178,7 +176,6 @@ app.post('/create_account', async (req, res) => {
 
 
 // HOME PAGE
-// Render home page
 app.get('/home_page', (req, res) => {
     if(!req.session.user) {
         return res.redirect('/login_page');
@@ -188,7 +185,6 @@ app.get('/home_page', (req, res) => {
 
 
 // PROFILE PAGE
-// Render profile page
 app.get('/profile_page', async (req, res) => {
     const user = req.session.user;
 
@@ -221,7 +217,6 @@ app.get('/profile_page', async (req, res) => {
 
 
 // USER MANAGEMENT PAGE
-// Render user management page (accessible only to admins)
 app.get('/user_management', isAdmin, (req, res) => {
     const sql = 'SELECT * FROM User';
     db.all(sql, [], (err, rows) => {
@@ -237,7 +232,6 @@ app.get('/user_management', isAdmin, (req, res) => {
 
 
 // WEATHER PAGE
-// Render weather page
 app.get('/weather_page', async (req, res) => {
     const cityName = req.query.city || 'Milwaukee'; // Use the city from query, else default to Milwaukee
     const apiKey = process.env.OPENWEATHER_API_KEY;
@@ -291,11 +285,111 @@ app.get('/trip_planner', (req, res) => {
 });
 
 
+app.post('/save_trip', (req, res) => {
+    const { name, locations } = req.body;
+    const userId = req.session.user.id;
+
+    // First, verify the user exists
+    const userSql = 'SELECT * FROM User WHERE id = ?';
+    db.get(userSql, [userId], (err, user) => {
+        if (err) {
+            console.error('Error fetching user:', err.message);
+            return res.status(500).send("An error occurred while checking user.");
+        }
+        if (!user) {
+            return res.status(404).send("User not found.");
+        }
+
+        // User exists, now create the trip
+        const tripSql = 'INSERT INTO Trips (name, userId, createdAt, updatedAt) VALUES (?, ?, ?, ?)';
+        const now = new Date().toISOString();
+        db.run(tripSql, [name, userId, now, now], function(err) {
+            if (err) {
+                console.error('Error saving trip:', err.message);
+                return res.status(500).send("Failed to save trip.");
+            }
+
+            const tripId = this.lastID;
+            // Handle locations (assuming locations is an array of location names)
+            const locationInserts = locations.map(location => {
+                const locationSql = 'INSERT INTO Locations (name, tripId, createdAt, updatedAt) VALUES (?, ?, ?, ?)';
+                const now = new Date().toISOString();
+                return new Promise((resolve, reject) => {
+                    db.run(locationSql, [location, tripId, now, now], (err) => {
+                        if (err) {
+                            reject(err);
+                        } else {
+                            resolve();
+                        }
+                    });
+                });
+            });
+
+            Promise.all(locationInserts)
+                .then(() => res.status(200).send("Trip and locations saved successfully."))
+                .catch(error => {
+                    console.error('Error saving locations:', error);
+                    res.status(500).send("Failed to save locations.");
+                });
+        });
+    });
+});
+  
+  // GET SAVED TRIPS
+  app.get('/saved_trips', async (req, res) => {
+    const userId = req.session.user.id; 
+
+    try {
+        const trips = await Trip.findAll({
+            where: { userId: userId },
+            include: [{ model: Location, attributes: ['name'] }] 
+        });
+
+        const formattedTrips = trips.map(trip => ({
+            tripId: trip.tripId, // Include tripId in the formattedTrips object
+            name: trip.name,
+            locations: trip.Locations.map(location => location.name)
+        }));
+
+        res.json(formattedTrips);
+    } catch (error) {
+        console.error('Error retrieving saved trips:', error);
+        res.sendStatus(500);
+    }
+});
+
+// DELETE A TRIP
+app.post('/delete_trip', (req, res) => {
+    const { tripId } = req.body; 
+    console.log('Received tripId:', tripId);
+
+    // Delete the associated locations first
+    const deleteLocationsQuery = 'DELETE FROM Locations WHERE tripId = ?';
+    db.run(deleteLocationsQuery, [tripId], function(err) {
+        if (err) {
+            console.error('Error deleting locations:', err.message);
+            res.status(500).json({ success: false, message: "An error occurred while deleting the associated locations." });
+            return;
+        }
+
+        // Delete the trip
+        const deleteTripQuery = 'DELETE FROM Trips WHERE tripId = ?';
+        db.run(deleteTripQuery, [tripId], function(err) {
+            if (err) {
+                console.error('Error deleting trip:', err.message);
+                res.status(500).json({ success: false, message: "An error occurred while deleting the trip." });
+                return;
+            }
+
+            res.json({ success: true, message: "Trip deleted successfully.", deletedTripId: tripId });
+        });
+    });
+});
+
 
 // HELPER FUNCTIONS & DATABASE COMMANDS
 
 // GET USER
-// Get all users
 app.get('/users', (req, res) => {
     const sql = 'SELECT * FROM User';
     db.all(sql, [], (err, rows) => {
@@ -310,9 +404,8 @@ app.get('/users', (req, res) => {
 
 
 // UPDATE USER
-// Update a user
 app.post('/update_user', (req, res) => {
-    const { id, email, first_name, last_name } = req.body; // Assume these come from a form submission
+    const { id, email, first_name, last_name } = req.body; 
     const sql = 'UPDATE User SET email = ?, first_name = ?, last_name = ? WHERE id = ?';
     
     db.run(sql, [email, first_name, last_name, id], (err) => {
@@ -327,7 +420,6 @@ app.post('/update_user', (req, res) => {
 
 
 // DELETE USER
-// Delete a user
 app.post('/delete_user', (req, res) => {
     const { id } = req.body; // Get the ID from the request body
     const sql = 'DELETE FROM User WHERE id = ?';
@@ -344,7 +436,6 @@ app.post('/delete_user', (req, res) => {
 
 
 // ADMIN CHECK
-// Middleware function to check if user is an admin
 function isAdmin(req, res, next) {
     // TODO: Replace with real authentication and admin check
     const userIsAdmin = true; // This should be determined by auth system
@@ -357,7 +448,6 @@ function isAdmin(req, res, next) {
 
 
 // EMAIL ALREADY EXISTS
-// Function to check if email already exists in the database
 function checkEmailExists(email) {
     return new Promise((resolve, reject) => {
         const sql = 'SELECT email FROM User WHERE email = ?';

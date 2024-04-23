@@ -25,7 +25,6 @@
             <ul>
                 <li><a href="/weather_page">Current Weather</a></li>
                 <li><a href="/trip_planner">Trip Planner</a></li>
-                <li><a href="/alerts_page">Weather Alerts</a></li>
             </ul>
         </nav>
         <div class="navbar-controls">
@@ -39,18 +38,41 @@
     </header>
     
     <div class="container">
-        <form id="tripForm" class="input-form-style">
-            <label for="place">City (e.g., Milwaukee, WI):</label>
-            <input type="text" id="place" name="place" required>
-            <label for="date">Date:</label>
-            <input type ="date" id="date" name="date" required>
-            <button type="submit">Add City</button>
-        </form>
-        
+        <div class="saved-trips-container">
+            <h2>Saved Trips</h2>
+            <ul id="savedTripsList"></ul>
+        </div>
+
+        <div class="trip-details-container">
+            <div id="tripDetails" style="display:none;">
+                <h2>Trip Details</h2>
+                <ul id="tripInfo"></ul>
+            </div>
+        </div>
+
         <div id="mapContainer">
             <div id="map" style="border: 1px solid #ccc;"></div>
+        </div>
+
+        <div class="add-city-container">
+            <form id="tripForm" class="input-form-style">
+                <label for="place">City (e.g., Milwaukee, WI):</label>
+                <input type="text" id="place" name="place" required>
+                <label for="date">Date:</label>
+            <input type ="date" id="date" name="date" required>
+            <button type="submit">Add City</button>
+            <button type="button" onclick="clearTripForm()">Clear Trip</button>
+            </form>
+
+            <form id="saveTripForm" class="input-form-style">
+                <label for="tripName">Trip Name:</label>
+                <input type="text" id="tripName" name="tripName" required>
+                <button type="submit">Save Trip</button>
+            </form>
+
             <ul id="placesList"></ul>
-        </div>        
+        </div>
+    </div>       
 
     <script>
     // This script powers the Trip Planner functionality within the WeatherVision application.
@@ -126,6 +148,117 @@
                         });
                     }
                 });
+            });
+
+            document.getElementById('saveTripForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                var tripName = document.getElementById('tripName').value;
+                var locations = Array.from(document.getElementById('placesList').children).map(item => item.textContent);
+                var userId = sessionStorage.getItem('userId');  
+
+                // Save the trip to the server
+                fetch('/save_trip', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name: tripName, locations: locations, userId: userId })  
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    document.getElementById('tripName').value = '';
+                    document.getElementById('placesList').innerHTML = '';
+
+                    fetchSavedTrips();
+                })
+                .catch(error => {
+                    console.error('Error saving trip:', error);
+                });
+            });
+
+            // Function to fetch and display saved trips
+            function fetchSavedTrips() {
+                fetch('/saved_trips')
+                    .then(response => response.json())
+                    .then(trips => {
+                        const savedTripsList = document.getElementById('savedTripsList');
+                        savedTripsList.innerHTML = ''; // Clear the existing list
+
+                        trips.forEach(trip => {
+                            const listItem = document.createElement('li');
+                            const button = document.createElement('button');
+                            button.textContent = trip.name;
+                            button.classList.add('trip-button');
+                            button.onclick = () => displayTripDetails(trip);
+                            
+                            const deleteButton = document.createElement('button');
+                            deleteButton.textContent = 'Delete';
+                            deleteButton.classList.add('delete-button');
+                            deleteButton.onclick = () => deleteTrip(trip.tripId);
+
+                            listItem.appendChild(button);
+                            listItem.appendChild(deleteButton);
+                            savedTripsList.appendChild(listItem);
+                        });
+                    })
+                    .catch(error => console.error('Error retrieving saved trips:', error));
+            }
+
+            function displayTripDetails(trip) {
+                const tripDetails = document.getElementById('tripDetails');
+                const tripInfo = document.getElementById('tripInfo');
+                tripInfo.innerHTML = '';
+
+                const placesList = document.getElementById('placesList');
+                placesList.innerHTML = '';
+
+                trip.locations.forEach(location => {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = location; 
+                    placesList.appendChild(listItem);
+
+                    // Geocode the location to get its coordinates
+                    var searchService = platform.getSearchService();
+                    searchService.geocode({
+                        q: location
+                    }, function(result) {
+                        if (result.items.length > 0) {
+                            var position = result.items[0].position;
+                            var lat = position.lat;
+                            var lng = position.lng;
+
+                            // Make an API call to the `/forecast` endpoint with the obtained coordinates
+                            fetch(`/forecast?lat=${lat}&lon=${lng}`)
+                                .then(response => {
+                                    if (!response.ok) {
+                                        throw new Error(`HTTP error! status: ${response.status}`);
+                                    }
+                                    return response.json();
+                                })
+                                .then(forecastData => {
+                                    updateWeatherDisplay(forecastData, listItem);
+                                })
+                                .catch(error => {
+                                    console.error('Error fetching forecast data:', error);
+                                    listItem.insertAdjacentHTML('beforeend', '<p>Failed to load the weather data. Please try again.</p>');
+                                });
+                        }
+                    });
+                });
+                document.getElementById('tripDetails').style.display = 'block';
+                document.getElementById('tripForm').style.display = 'none';
+                document.getElementById('saveTripForm').style.display = 'none';
+            }
+
+            // Add a new function to handle creating a new trip
+            function createNewTrip() {
+                document.getElementById('tripDetails').style.display = 'none';
+                document.getElementById('tripForm').style.display = 'block';
+                document.getElementById('saveTripForm').style.display = 'block';
+                document.getElementById('placesList').innerHTML = '';
+            }
 
                 //got from: https://stackoverflow.com/questions/3224834/get-difference-between-2-dates-in-javascript
                 function dateDiffInDays(a, b) {
@@ -145,11 +278,11 @@
 
                 function updateWeatherDisplay(forecastData, listItem,dateChosen) {
                     let today = new Date();
-                    let difference = dateDiffInDays(today,dateChosen)*8;
+                    let difference = dateDiffInDays(today,dateChosen) * 8;
                     let weatherInfo = document.createElement('div');
                     weatherInfo.className = 'weather-info';
                     
-                    const forecasts = forecastData.list.slice(difference+8,difference+32);
+                    const forecasts = forecastData.list.slice(difference + 8,difference + 32);
                     for (let i = 0; i < forecasts.length; i += 8) {
                         const forecast = forecasts[i];
                         const date = new Date(forecast.dt *1000);
@@ -169,7 +302,39 @@
                     }
                     listItem.appendChild(weatherInfo);
                 }
-            });
+
+                function clearTripForm() {
+                    document.getElementById('place').value = '';
+                    document.getElementById('date').value = '';
+                    document.getElementById('tripName').value = '';
+                    document.getElementById('placesList').innerHTML = '';
+                    markers.forEach(marker => map.removeObject(marker));
+                    markers = [];
+                    map.setCenter({ lat: 0, lng: 0 });
+                    map.setZoom(2);
+                }
+
+                function deleteTrip(tripId) {
+                    console.log('Deleting trip with tripId:', tripId);
+                    fetch('/delete_trip', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ tripId }),
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            fetchSavedTrips(); 
+                        } else {
+                            console.error('Error deleting trip:', response.status);
+                        }
+                    })
+                    .catch(error => console.error('Error deleting trip:', error));
+                }
+
+            fetchSavedTrips();
+    
     </script>
 </body>
 </html>

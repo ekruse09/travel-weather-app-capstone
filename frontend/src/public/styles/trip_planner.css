@@ -201,3 +201,31 @@ nav ul {
   nav ul li a:hover {
     color: #a3b4e9;
   }
+
+.saved-trips-container {
+    width: 200px;
+    height: 400px;
+    overflow-y: auto;
+    margin-right: 20px;
+}
+
+.trip-details-container {
+    margin-bottom: 20px;
+}
+
+.add-city-container {
+    margin-top: 20px;
+}
+
+.delete-button {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    margin-left: 10px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background-color: #cc0000;
+}
