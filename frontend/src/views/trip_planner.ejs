@@ -61,6 +61,7 @@
                 <label for="date">Date:</label>
             <input type ="date" id="date" name="date" required>
             <button type="submit">Add City</button>
+            <button type="button" onclick="clearTripForm()">Clear Trip</button>
             </form>
 
             <form id="saveTripForm" class="input-form-style">
@@ -277,11 +278,11 @@
 
                 function updateWeatherDisplay(forecastData, listItem,dateChosen) {
                     let today = new Date();
-                    let difference = dateDiffInDays(today,dateChosen)*8;
+                    let difference = dateDiffInDays(today,dateChosen) * 8;
                     let weatherInfo = document.createElement('div');
                     weatherInfo.className = 'weather-info';
                     
-                    const forecasts = forecastData.list.slice(difference+8,difference+32);
+                    const forecasts = forecastData.list.slice(difference + 8,difference + 32);
                     for (let i = 0; i < forecasts.length; i += 8) {
                         const forecast = forecasts[i];
                         const date = new Date(forecast.dt *1000);
@@ -300,6 +301,17 @@
                         weatherInfo.insertAdjacentHTML('beforeend', card);
                     }
                     listItem.appendChild(weatherInfo);
+                }
+
+                function clearTripForm() {
+                    document.getElementById('place').value = '';
+                    document.getElementById('date').value = '';
+                    document.getElementById('tripName').value = '';
+                    document.getElementById('placesList').innerHTML = '';
+                    markers.forEach(marker => map.removeObject(marker));
+                    markers = [];
+                    map.setCenter({ lat: 0, lng: 0 });
+                    map.setZoom(2);
                 }
 
                 function deleteTrip(tripId) {
