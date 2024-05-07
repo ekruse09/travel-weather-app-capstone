@@ -1,3 +1,4 @@
+/* General Style */
 body, html {
     margin: 0;
     padding: 0;
@@ -6,26 +7,27 @@ body, html {
 }
 
 .container {
-    padding-top: 80px;
+    padding-top: 100px; 
     display: flex;
     flex-direction: column;
     align-items: center;
     background: #e4e8ec;
-    width: 100%; /* Set a width to the container */
+    width: 100%;
 }
 
+/* Navbar Style */
 .navbar {
     padding: 0 30px;
-    height: 50px;
+    height: 60px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #6ca7d8;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background: #5b95d9; 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    position: fixed;
     width: 100%;
     top: 0;
     z-index: 1000;
-    position: fixed;
 }
 
 .logo {
@@ -36,17 +38,17 @@ body, html {
 .navbar-controls {
     display: flex;
     align-items: center;
-    padding-right: 40px;
+    padding-right: 20px;
 }
 
 .profile-icon {
     height: 40px;
     width: 40px;
-    padding-right: 30px;
+    margin-right: 20px; 
 }
 
 .logout-button-style {
-    padding: 5px 10px;
+    padding: 5px 15px;
     font-size: 14px;
     background-color: #007BFF;
     color: white;
@@ -55,93 +57,92 @@ body, html {
     cursor: pointer;
 }
 
+/* Form Style */
 .input-form-style {
     width: 100%;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    margin-top: 80px;
+    margin-top: 40px; 
+    gap: 10px;
 }
 
-#tripForm {
-    display: flex; 
-    justify-content: center; 
+#tripForm, #saveTripForm {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px; 
-    width: auto; 
-    margin: 0; 
+    gap: 10px;
+    margin: 20px 0;
+    width: auto;
 }
 
-#place {
-    padding: 12px;
+#tripForm input, #saveTripForm input {
+    padding: 10px;
     border: 1px solid #ccc;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.8);
     font-size: 1rem;
     outline: none;
-    flex: 0 0 300px; 
-    margin-right: 10px; 
+    width: 250px;
 }
 
-#tripForm button {
+#tripForm button, #saveTripForm button {
     padding: 12px 20px;
     background-color: #007BFF;
     color: white;
     font-weight: bold;
     border: none;
-    border-radius: 10px;
+    border-radius: 8px;
     cursor: pointer;
     transition: background-color 0.3s ease;
-    flex: 0 0 auto; 
+    margin-top: 5px;
 }
 
-#tripForm button:hover {
+#tripForm button:hover, #saveTripForm button:hover {
     background-color: #0056b3;
 }
 
+/* Map Container */
 #mapContainer {
-    width: calc(100% - 40px); 
+    width: 90%;
+    max-width: 1200px;
+    margin: 20px auto;
     height: auto;
-    margin: 20px; 
-    box-sizing: border-box; 
-    max-width: 1200px; 
-    margin: 20px auto; 
 }
 
 #map {
     width: 100%;
-    height: 450px;
-    background-color: #e6e6e6; 
+    height: 500px;
+    background-color: #e6e6e6;
+    border-radius: 10px; 
 }
 
+/* Weather Information Style */
 .weather-info {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Creates a responsive grid */
-    gap: 20px; /* Space between grid items */
-    width: 100%; /* Full width of its container */
-    max-width: 1200px; /* Maximum width of the grid */
-    margin: 20px auto; /* Center the grid */
-    padding: 0; /* Reset any padding if necessary */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    width: 90%; /
+    max-width: 1200px;
+    margin: 20px auto;
 }
 
 .weather-card {
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     transition: 0.3s;
-    margin: 0; /* Remove margin to control spacing with grid gap */
-    background-color: rgb(243, 243, 243);
-    border-radius: 5px;
+    background-color: #f3f3f3;
+    border-radius: 8px; 
     overflow: hidden;
-    /* Adjust other properties as needed */
 }
 
 .weather-card:hover {
-    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
 }
 
 .weather-header {
-    padding: 2px 16px;
+    padding: 8px 16px; 
     background-color: #7b8cd6;
-    color: black;
+    color: white; 
 }
 
 .weather-body {
@@ -150,23 +151,16 @@ body, html {
 }
 
 .weather-date {
-    color: #ffffff;
     font-size: 16px;
     margin-bottom: 5px;
 }
 
 .weather-temperature {
-    color: #333;
     font-weight: bold;
 }
 
 .weather-description {
-    color: #888;
     font-style: italic;
-}
-
-.weather-info p {
-    margin: 5px 0;
 }
 
 .placesList li {
@@ -184,26 +178,27 @@ nav ul {
     align-items: center;
     margin: 0;
     padding: 0;
-  }
-  
-  nav ul li {
+}
+
+nav ul li {
     margin-right: 20px;
-  }
-  
-  nav ul li a {
+}
+
+nav ul li a {
     text-decoration: none;
     color: #FFFFFF;
     font-weight: bold;
     font-size: 16px;
     transition: color 0.3s ease;
-  }
-  
-  nav ul li a:hover {
-    color: #a3b4e9;
-  }
+}
 
+nav ul li a:hover {
+    color: #a3b4e9;
+}
+
+/* Additional Styles */
 .saved-trips-container {
-    width: 200px;
+    width: 250px;
     height: 400px;
     overflow-y: auto;
     margin-right: 20px;
@@ -221,11 +216,31 @@ nav ul {
     background-color: #ff4d4d;
     color: white;
     border: none;
-    padding: 5px 10px;
+    padding: 8px 15px; 
     margin-left: 10px;
+    border-radius: 5px;
     cursor: pointer;
+    transition: background-color 0.3s ease; 
 }
 
 .delete-button:hover {
     background-color: #cc0000;
+}
+/* Trip Button Style */
+.trip-button {
+    padding: 12px 20px;
+    background-color: #007BFF;
+    color: white;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 5px;
+    margin-right: 10px; 
+    display: inline-block; 
+}
+
+.trip-button:hover {
+    background-color: #0056b3;
 }
