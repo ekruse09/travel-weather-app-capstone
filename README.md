@@ -25,16 +25,13 @@ Navigate to the project directory and install the required dependencies:
     ```bash
     cd Code
 
-    ```bash
     cd backend
 
-    ```bash
     npm install dotenv
 
 3. **Run The Application**:
 
    ```bash
    npm start
-
 
  To access the application, open your web browser and navigate to http://localhost:3000.
